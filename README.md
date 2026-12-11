@@ -1,59 +1,82 @@
 # SFish
 
-一个蓝白风格的 Minecraft 启动器，使用 Java 21 与 JavaFX 21 编写。
+> 蓝白风格的 Minecraft 启动器 · Java 21 + JavaFX 21
 
-SFish 把「选版本、装加载器、建实例、下模组、导整合包」放在同一个界面里，并尽量把国内网络下容易卡住的下载步骤做成可恢复、可并发的过程。
+[![Release](https://img.shields.io/badge/release-0.1.0-2F6BFF?style=flat-square)](https://github.com/SilverFishGold/SfishLauncher/releases)
+[![Java](https://img.shields.io/badge/Java-21-2F6BFF?style=flat-square)](https://adoptium.net/)
+[![JavaFX](https://img.shields.io/badge/JavaFX-21-2F6BFF?style=flat-square)](https://openjfx.io/)
+[![Windows](https://img.shields.io/badge/Windows-10%2F11-2F6BFF?style=flat-square)](#系统要求)
+[![License](https://img.shields.io/badge/license-see%20notice-6B7A90?style=flat-square)](THIRD-PARTY-NOTICES.md)
 
-![主页](shots/01-home.png)
+SFish 是一个把 **游戏下载、实例管理、模组、整合包、联机和主题自定义** 放在一起的 Minecraft 启动器。
 
-## 截图
+界面使用 JavaFX 绘制，不依赖系统浏览器；启动器自身固定 Java 21 运行时，游戏 Java 独立选择。
 
-| 实例库 | 下载游戏 |
-|---|---|
-| ![实例库](shots/02-instances.png) | ![下载游戏](shots/03-download.png) |
+![SFish 主页](shots/01-home.png)
 
-| 模组下载 | 设置 |
-|---|---|
-| ![模组下载](shots/04-mods.png) | ![设置](shots/05-settings.png) |
+## 目录
 
-![Microsoft 登录](shots/06-login.png)
+- [功能](#功能)
+- [截图](#截图)
+- [下载](#下载)
+- [快速开始](#快速开始)
+- [个性化](#个性化)
+- [内置 NeoForge](#内置-neoforge)
+- [构建](#构建)
+- [项目结构](#项目结构)
+- [数据目录](#数据目录)
+- [常见问题](#常见问题)
+- [作者](#作者)
 
-## 能做什么
+## 功能
 
 ### 游戏与加载器
 
-- 同步 Mojang 版本清单，按正式版 / 全部版本筛选
-- 下载原版，或直接附加 Fabric、Quilt、Forge、NeoForge
-- 一次创建「版本号 + 加载器」实例，不再先装原版再补加载器
-- 实例默认版本隔离，模组、存档、配置互不污染
+- 同步 Mojang 版本清单，支持正式版 / 全部版本筛选
+- 下载原版，或直接附加 **Fabric / Quilt / Forge / NeoForge**
+- 一次创建「版本号 + 加载器」实例，不需要先装原版再补加载器
+- 实例默认版本隔离，模组、存档和配置互不影响
 
-### 实例内容
+### 实例管理
 
-实例卡片的「管理」按钮提供四个页面：
+每个实例卡片提供：
 
-- **模组**：启用、禁用、打开、删除
-- **材质包**：查看、打开、删除
-- **光影**：查看、打开、删除
-- **存档**：备份为 ZIP、打开、删除
+- 启动
+- 打开目录
+- 编辑
+- 删除
+- **内容管理**：模组 / 材质包 / 光影 / 存档
 
-存档备份写入 `data/backups/<实例id>/`。
+内容管理支持：
 
-### 模组
+- 模组启用与禁用（`.jar` ↔ `.jar.disabled`）
+- 材质包、光影查看与删除
+- 存档备份为 ZIP
+- 删除前确认
 
-- 支持 Modrinth 与 CurseForge
-- 按下载热度排序，每页 15 个，可翻页
+### 模组下载
+
+- 支持 **Modrinth** 与 **CurseForge**
+- 热度排序，每页 15 个，支持翻页
 - 按当前实例的基础游戏版本与加载器筛选
-- 下载前自动解析 `required` 前置，递归补齐
-- NeoForge 1.20.1 会自动回退到 `forge` 标签查找前置
-- 已存在于 `mods` 的前置不会重复下载
+- 每个模组右侧的 **+** 加入待下载区
+- 待下载区显示封面、文件名，可单个移除或清空
+- 点「全部下载」后统一下载
+- 自动递归检测 `required` 前置
+- NeoForge 1.20.1 前置自动回退 `forge` 标签
+- 已安装在 `mods` 的前置自动跳过
 
-CurseForge 需要在设置中填写 API Key。
+> CurseForge 未配置 API Key 时自动回退到 Modrinth 搜索，不会直接报错。
 
 ### 整合包
 
-支持 Modrinth `.mrpack` 和 CurseForge `.zip`，也可以把文件拖进窗口。
+支持：
 
-导入时会自动：
+- Modrinth `.mrpack`
+- CurseForge `.zip`
+- 直接拖入启动器窗口
+
+导入流程：
 
 1. 读取游戏版本与加载器版本
 2. 创建独立实例
@@ -61,35 +84,35 @@ CurseForge 需要在设置中填写 API Key。
 4. 下载整合包文件
 5. 解压 `overrides/`
 
-### 断点继续
+整合包下载支持**断点继续**：
 
-整合包下载过程中关闭启动器，下一次打开会自动继续：
-
-- 记录写入 `data/downloads/resume-import.txt`
-- 复用原实例，不重复创建
-- 已完成文件按大小跳过
+- 关闭启动器后重新打开会复用原实例
+- 已完成文件跳过
 - 未完成文件通过 `.part` + HTTP Range 继续
-- 全部完成后删除记录
+- 记录位于 `data/downloads/resume-import.txt`
 
-### 下载管理
+### 陶瓦联机
 
-底部进度条可点击，打开下载面板，查看：
+侧栏 **联机**：
 
-- 游戏 / 加载器安装进度
-- 整合包下载进度
-- 当前速度和文件计数
+- 首次使用自动下载 Terracotta 组件
+- 国内源优先（CNB / Gitee）
+- 自动解压并启动
+- 启动后按 Terracotta 窗口提示创建或加入房间
 
-整合包下载按 5–16 个连接自适应并发；游戏安装固定 16 线程。
+### 登录
+
+- **Microsoft 正版登录**：设备码流程，浏览器打开 `microsoft.com/link`
+- **离线登录**：按 Mojang 算法生成离线 UUID
+- 只保存刷新令牌，不保存 Microsoft 密码
 
 ### Java
 
 设置 → Java 环境：
 
 - 自动扫描 `JAVA_HOME`、PATH、常见 JDK 目录
-- 手动选择 `java.exe` 或 Java 目录
-- 缺少时从清华 TUNA Adoptium 镜像下载
-
-版本对应：
+- 支持手动指定 `java.exe`
+- 缺少 Java 时从清华 TUNA Adoptium 镜像下载
 
 | Minecraft | Java |
 |---|---|
@@ -98,24 +121,71 @@ CurseForge 需要在设置中填写 API Key。
 | 1.12 及更老 | 优先 8 |
 | 26.x | 25 |
 
-### 登录
+### 下载管理
 
-- **Microsoft 正版登录**：设备码流程，打开 `microsoft.com/link` 输入代码
-- **离线登录**：按 Mojang 算法生成离线 UUID
+点击底部进度条打开下载面板：
 
-不保存 Microsoft 密码，只保存刷新令牌。
+- 游戏 / 加载器安装进度
+- 整合包下载进度
+- 当前速度与文件计数
+- 整合包并发 5–16 连接，游戏安装 16 线程
+
+## 截图
+
+| 主页 | 实例库 |
+|---|---|
+| ![主页](shots/01-home.png) | ![实例库](shots/02-instances.png) |
+
+| 下载游戏 | 模组下载 |
+|---|---|
+| ![下载游戏](shots/03-download.png) | ![模组下载](shots/04-mods.png) |
+
+| 设置与外观 | 陶瓦联机 |
+|---|---|
+| ![设置](shots/05-settings.png) | ![陶瓦联机](shots/07-multiplayer.png) |
+
+![Microsoft 登录](shots/06-login.png)
+
+## 下载
+
+从 GitHub Releases 获取：
+
+| 文件 | 说明 |
+|---|---|
+| `SFish-Setup.exe` | Windows 安装版，支持选择目录和卸载 |
+| `SFish-portable.zip` | 便携版，解压即用 |
+| `SFish-source.zip` | 源码、资源、内置 NeoForge 和截图 |
+
+打开：
+
+```text
+https://github.com/SilverFishGold/SfishLauncher/releases
+```
+
+> 安装版会保留已有 `data` 目录；卸载可通过 Windows 控制面板完成。
 
 ## 快速开始
 
 ### 安装版
 
-运行 `SFish-Setup.exe`，选择安装目录，默认：
+运行 `SFish-Setup.exe`：
+
+1. 选择安装目录，默认 `%LOCALAPPDATA%\SFish`
+2. 选择是否创建桌面快捷方式
+3. 点击「开始安装」
+4. 安装完成后自动启动
+
+安装器会写入控制面板卸载项：
 
 ```text
-%LOCALAPPDATA%\SFish
+SFish Launcher 0.1.0
 ```
 
-安装后桌面会生成 `SFish` 快捷方式。升级保留 `data`。
+卸载入口：
+
+```text
+Windows 设置 → 应用 → 已安装的应用 → SFish Launcher
+```
 
 ### 便携版
 
@@ -125,22 +195,121 @@ CurseForge 需要在设置中填写 API Key。
 SFish\SFish.exe
 ```
 
-数据在 exe 同级的 `data\`。
+数据保存在 exe 同级的 `data\`。
 
-### 源码
+### 源码运行
 
-需要完整 JDK 21：
+需要完整 **JDK 21**：
 
 ```bat
 build.bat
 run.bat
 ```
 
+## 个性化
+
+设置 → 外观：
+
+- **主题模式**：浅色 / 深色 / 跟随系统
+- **主题预设**：蓝、青、绿、紫、橙、粉
+- **主题色**：任意自定义颜色
+- **背景颜色**
+- **背景图片**：PNG / JPG / GIF / BMP
+- **背景不透明度**：20%–100%
+
+主题色会影响：
+
+- 主页 Hero
+- Logo
+- 按钮
+- 侧栏选中状态
+- 卡片、输入框与边框
+- 深色模式的文字与面板
+
+背景图片铺满整个窗口，侧栏和卡片半透明，可以看到背景。
+
+## 内置 NeoForge
+
+发行版内置：
+
+```text
+bundled/neoforge/26.3.0.115/
+bundled/neoforge/47.1.106/
+```
+
+包含安装器与 `version.json` / `install_profile.json` 中的完整依赖。
+
+安装对应版本时直接复制到 `data/libraries`，不访问 `maven.neoforged.net`。
+
+其他 NeoForge 版本按需从 BMCLAPI 下载。
+
+## 构建
+
+### 系统要求
+
+- Windows 10 / 11
+- 完整 JDK 21，包含 `jmods`
+- JavaFX 21 模块位于 `lib\fx`
+- 打包需要 `jpackage` 与 `jlink`
+
+### 编译运行
+
+```bat
+build.bat
+run.bat
+```
+
+### 打包便携版
+
+```bat
+package.bat
+```
+
+输出：
+
+```text
+dist\SFish\SFish.exe
+```
+
+### 发布文件
+
+```text
+SFish-Setup.exe        安装版
+SFish-portable.zip     便携版
+SFish-source.zip       源码
+```
+
+## 项目结构
+
+```text
+SFish/
+  src/sfish/
+    Launcher.java        入口与崩溃日志
+    SfishApp.java        JavaFX Application
+    SfCli.java           命令行自检
+    auth/                账号、离线登录、Microsoft 登录
+    content/             Modrinth / CurseForge、前置解析、下载队列
+    core/                配置、路径、LauncherService
+    instance/            实例、InstanceStore、整合包
+    net/                 镜像、Downloader、HttpJson
+    version/             清单、版本 JSON、依赖合并
+    install/             原版与加载器安装
+    launch/              JVM 参数、Java 检测
+    ui/                  页面、下载管理、启动动画
+  resources/
+    sfish.css            蓝白主题
+    sfish.png            图标
+    bundled/             内置 NeoForge
+  lib/fx/                JavaFX 21
+  installer/             安装与卸载脚本
+  shots/                 README 截图
+```
+
 ## 数据目录
 
 ```text
 data/
-  instances/                  实例配置
+  instances/                  实例配置与隔离目录
   versions/                   游戏版本
   libraries/                  依赖库
   assets/                     游戏资源
@@ -153,85 +322,43 @@ data/
   sfish.properties            设置与账号
 ```
 
-## 打包
+## 常见问题
 
-### 便携版
+### 启动器闪退
 
-```bat
-package.bat
-```
-
-输出：
+查看：
 
 ```text
-dist\SFish\SFish.exe
+data/logs/crash.log
 ```
 
-打包会把 `resources\bundled` 带入程序。
+如果文件不存在，通常是 JVM 或显卡原生问题。
 
-### 安装版
+### 模组封面不显示
 
-安装版由 IExpress 封装 `dist\SFish` 与安装脚本生成：
+Modrinth 部分封面是 WebP，启动器会自动转换为 PNG 加载。网络不可用时显示首字母。
 
-```text
-SFish-Setup.exe
-```
+### CurseForge 没有 API Key
 
-安装脚本会结束旧进程、替换 `app` / `runtime` / `SFish.exe`，保留 `data`。
+选择 CurseForge 时会自动使用 Modrinth 结果，不影响搜索和下载。
 
-### 发布文件
+### 安装器卡住
 
-```text
-SFish-Setup.exe        安装版
-SFish-portable.zip     便携版
-SFish-source.zip       源码
-```
+安装逻辑在后台执行，界面保持响应。安装器不会移动 `data`，只会替换程序文件。
 
-## 目录
+### 下载速度慢
 
-```text
-SFish/
-  src/sfish/
-    Launcher.java        入口
-    SfishApp.java        JavaFX 应用
-    SfCli.java           命令行自检
-    auth/                账号与登录
-    content/             资源 API、下载与前置解析
-    core/                配置、路径、LauncherService
-    instance/            实例与整合包
-    net/                 镜像、下载器、HTTP
-    version/             版本清单与 JSON
-    install/             原版与加载器安装
-    launch/              JVM 与 Java 管理
-    ui/                  页面、下载面板、启动动画
-  resources/
-    sfish.css            主题
-    sfish.png            图标
-    bundled/             内置 NeoForge
-  lib/fx/                JavaFX 21
-  shots/                 截图
-```
+整合包支持 5–16 线程，但总速度仍受运营商、代理和镜像限速影响。
 
-## 内置 NeoForge
+## 作者
 
-发行版内置：
+**SilverFish**
 
-```text
-bundled/neoforge/26.3.0.115/
-bundled/neoforge/47.1.106/
-```
+- Bilibili：https://space.bilibili.com/1261101062
+- GitHub：https://github.com/SilverFishGold
+- 项目：https://github.com/SilverFishGold/SfishLauncher
 
-安装对应版本时直接把安装器和依赖复制到 `data/libraries`，不访问 `maven.neoforged.net`。
-
-其他 NeoForge 版本仍按需从 BMCLAPI 下载。
-
-## 限制
-
-- 仅支持 Windows。
-- CurseForge 需要 API Key。
-- 多线程只能提高并发，不能突破网络或镜像总带宽。
-- 启动器自身固定 Java 21；游戏 Java 可独立选择。
-- 删除实例不会删除自定义游戏目录中的文件。
+如果 SFish 对你有帮助，欢迎 Star 或反馈问题。
 
 ## 第三方
 
@@ -239,4 +366,4 @@ bundled/neoforge/47.1.106/
 - Minecraft 文件在运行时下载，不随启动器分发
 - 交互参考 HMCL（GPL-3.0）
 
-见 [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)。
+详见 [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)。

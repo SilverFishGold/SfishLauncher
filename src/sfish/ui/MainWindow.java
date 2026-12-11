@@ -19,6 +19,8 @@ import javafx.scene.effect.DropShadow;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.input.TransferMode;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
@@ -30,6 +32,7 @@ import javafx.scene.shape.Rectangle;
 import javafx.stage.Stage;
 import javafx.stage.StageStyle;
 import javafx.util.Duration;
+import sfish.core.Config;
 import sfish.core.LauncherService;
 import sfish.content.ContentService;
 import sfish.ui.pages.ContentPage;
@@ -37,6 +40,7 @@ import sfish.ui.pages.DownloadPage;
 import sfish.ui.pages.HomePage;
 import sfish.ui.pages.InstancesPage;
 import sfish.ui.pages.ModsPage;
+import sfish.ui.pages.TerracottaPage;
 import sfish.ui.pages.SettingsPage;
 
 /** 主窗口：无边框圆角窗体 + 侧栏导航 + 页面容器 + 状态栏。 */
@@ -50,6 +54,8 @@ public final class MainWindow {
     private final LauncherService service;
     private final StackPane root = new StackPane();
     private final StackPane window = new StackPane();
+    private final ImageView backgroundView = new ImageView();
+    private final Region backdrop = new Region();
     private final StackPane pageHost = new StackPane();
     private final Label crumb = Ui.label("主页", "window-title");
     private final Label sourceLabel = Ui.label("自动选择", "caption");
@@ -71,6 +77,7 @@ public final class MainWindow {
     private final DownloadPage downloadPage;
     private final ContentPage contentPage;
     private final ModsPage modsPage;
+    private final TerracottaPage terracottaPage;
     private final SettingsPage settingsPage;
     private final ContentService contentService;
 
@@ -94,6 +101,7 @@ public final class MainWindow {
         downloadManager = new DownloadManagerOverlay(service, contentService);
         contentPage = new ContentPage(service, contentService, toast::show, this::showPage);
         modsPage = new ModsPage(service, contentService, toast::show);
+        terracottaPage = new TerracottaPage(service, toast::show);
         settingsPage = new SettingsPage(service, () -> stage, toast::show,
                 this::onSettingsChanged, this::onNameChanged, this::openMicrosoftLogin);
         loginDialog = new MicrosoftLoginDialog(service, toast::show);
@@ -121,10 +129,18 @@ public final class MainWindow {
         pageHost.getStyleClass().add("page-host");
         HBox frame = new HBox(sidebar, main);
         HBox.setHgrow(main, Priority.ALWAYS);
-        window.getChildren().add(frame);
+        backgroundView.setManaged(false);
+        backgroundView.setMouseTransparent(true);
+        backgroundView.setFitWidth(WIDTH);
+        backgroundView.setFitHeight(HEIGHT);
+        backgroundView.setPreserveRatio(false);
+        backgroundView.setVisible(false);
+        backdrop.setMouseTransparent(true);
+        window.getChildren().addAll(backgroundView, backdrop, frame);
 
         root.getChildren().addAll(shadowWrap, toastLayer, logOverlay.node(),
                 downloadManager.node(), loginDialog.node());
+        applyAppearance();
 
         window.setOnDragOver(e -> {
             if (e.getDragboard().hasFiles() && hasModpackFile(e.getDragboard()))
@@ -204,6 +220,7 @@ public final class MainWindow {
         stage.getIcons().add(Theme.appIcon());
         stage.setResizable(false);
         stage.setScene(scene);
+        applyAppearance();
         stage.setOnCloseRequest(e -> {
             service.log("[启动器] 正在退出");
             contentService.shutdown();
@@ -238,13 +255,15 @@ public final class MainWindow {
         NavItem instances = new NavItem("instances", "box", "实例");
         NavItem download = new NavItem("download", "download", "下载游戏");
         NavItem mods = new NavItem("mods", "sparkles", "模组");
+        NavItem multiplayer = new NavItem("multiplayer", "globe", "联机");
         NavItem settings = new NavItem("settings", "sliders", "设置");
         navItems.add(home);
         navItems.add(instances);
         navItems.add(download);
         navItems.add(mods);
+        navItems.add(multiplayer);
         navItems.add(settings);
-        nav.getChildren().addAll(home, instances, download, mods, settings);
+        nav.getChildren().addAll(home, instances, download, mods, multiplayer, settings);
         VBox.setMargin(nav, new Insets(30, 0, 0, 0));
 
         Region grow = Ui.grow();
@@ -262,7 +281,7 @@ public final class MainWindow {
         account.setOnMouseClicked(e -> showPage("settings"));
         account.setCursor(javafx.scene.Cursor.HAND);
 
-        Label foot = Ui.label("v1.2.0 · JavaFX", "sidebar-foot");
+        Label foot = Ui.label("v0.1.0 · JavaFX", "sidebar-foot");
         foot.setPadding(new Insets(8, 0, 0, 4));
 
         sidebar.getChildren().addAll(logo, nav, grow, account, foot);
@@ -430,7 +449,7 @@ public final class MainWindow {
         logLink.setOnAction(e -> logOverlay.toggle());
 
         bar.getChildren().addAll(statusDot, statusText, progressBox, Ui.grow(), logLink,
-                Ui.label("SFish 1.2.0", "status-meta"));
+                Ui.label("SFish 0.1.0", "status-meta"));
         return bar;
     }
 
@@ -459,6 +478,7 @@ public final class MainWindow {
             case "instances" -> instancesPage.view();
             case "download" -> downloadPage.view();
             case "mods" -> modsPage.view();
+            case "multiplayer" -> terracottaPage.view();
             case "settings" -> settingsPage.view();
             default -> homePage.view();
         };
@@ -468,6 +488,7 @@ public final class MainWindow {
             case "instances" -> "实例库";
             case "download" -> "下载游戏";
             case "mods" -> "模组";
+            case "multiplayer" -> "联机";
             case "settings" -> "设置";
             default -> "主页";
         });
@@ -478,6 +499,8 @@ public final class MainWindow {
             downloadPage.onShow();
         if ("mods".equals(key))
             modsPage.onShow();
+        if ("multiplayer".equals(key))
+            terracottaPage.onShow();
         if ("home".equals(key))
             homePage.refresh();
 
@@ -522,8 +545,124 @@ public final class MainWindow {
     }
 
     private void onSettingsChanged() {
+        applyAppearance();
         updateSource();
         homePage.refresh();
+    }
+
+    private void applyAppearance() {
+        Config cfg = service.config();
+        boolean dark = "dark".equalsIgnoreCase(cfg.themeMode)
+                || ("auto".equalsIgnoreCase(cfg.themeMode) && systemDark());
+        String accent = cfg.accentColor == null || cfg.accentColor.isBlank()
+                ? "#2F6BFF" : cfg.accentColor;
+        Color a;
+        try {
+            a = Color.web(accent);
+        } catch (Exception e) {
+            a = Color.web("#2F6BFF");
+        }
+        String bg = dark ? "#0F172A"
+                : (cfg.backgroundColor == null || cfg.backgroundColor.isBlank()
+                        ? "#F5F8FF" : cfg.backgroundColor);
+        String ink = dark ? "#E8EEF9" : "#16233B";
+        String ink2 = dark ? "#AAB8CC" : "#5B6B85";
+        String muted = dark ? "#8090A8" : "#8B9AB0";
+        String soft = toHex(a.interpolate(dark ? Color.BLACK : Color.WHITE,
+                dark ? 0.70 : 0.88));
+        String soft2 = toHex(a.interpolate(dark ? Color.BLACK : Color.WHITE,
+                dark ? 0.82 : 0.95));
+        String darkBrand = dark ? toHex(a.interpolate(Color.WHITE, 0.18))
+                : toHex(a.deriveColor(0, 1, 0.82, 1));
+        String image = cfg.backgroundImage == null ? "" : cfg.backgroundImage.trim();
+        boolean hasImage = !image.isBlank()
+                && java.nio.file.Files.isRegularFile(java.nio.file.Path.of(image));
+        String panel;
+        String panelSoft;
+        String panelHover;
+        String line;
+        if (hasImage) {
+            panel = dark ? "rgba(15,23,42,0.88)" : "rgba(255,255,255,0.88)";
+            panelSoft = dark ? "rgba(15,23,42,0.76)" : "rgba(255,255,255,0.74)";
+            panelHover = dark ? "rgba(30,44,68,0.88)" : "rgba(240,246,255,0.88)";
+            line = dark ? "rgba(120,145,180,0.35)" : "rgba(120,150,200,0.30)";
+        } else if (dark) {
+            panel = "#182236";
+            panelSoft = "#1B2740";
+            panelHover = "#243554";
+            line = "#2A3852";
+        } else {
+            panel = toHex(a.interpolate(Color.WHITE, 0.96));
+            panelSoft = toHex(a.interpolate(Color.WHITE, 0.92));
+            panelHover = toHex(a.interpolate(Color.WHITE, 0.89));
+            line = toHex(a.interpolate(Color.WHITE, 0.78));
+        }
+        root.getStyleClass().remove("dark");
+        if (dark)
+            root.getStyleClass().add("dark");
+        root.setStyle("-fx-background-color: transparent;"
+                + "-brand: " + toHex(a) + ";"
+                + "-brand-dark: " + darkBrand + ";"
+                + "-brand-soft: " + soft + ";"
+                + "-brand-soft-2: " + soft2 + ";"
+                + "-bg: " + bg + ";"
+                + "-ink: " + ink + ";"
+                + "-ink-2: " + ink2 + ";"
+                + "-muted: " + muted + ";"
+                + "-panel: " + panel + ";"
+                + "-panel-soft: " + panelSoft + ";"
+                + "-panel-hover: " + panelHover + ";"
+                + "-line: " + line + ";");
+        window.setStyle("-fx-background-color: " + bg + "; -fx-background-radius: 22;"
+                + "-ink: " + ink + "; -ink-2: " + ink2 + "; -muted: " + muted + ";"
+                + "-panel: " + panel + "; -panel-soft: " + panelSoft + ";"
+                + "-panel-hover: " + panelHover + "; -line: " + line + ";");
+        if (hasImage) {
+            try {
+                Image img = new Image(java.nio.file.Path.of(image).toUri().toString(), true);
+                backgroundView.setImage(img);
+                backgroundView.setOpacity(Math.max(0.2,
+                        Math.min(1.0, cfg.backgroundOpacity)));
+                backgroundView.setVisible(true);
+            } catch (Exception e) {
+                backgroundView.setVisible(false);
+            }
+        } else {
+            backgroundView.setImage(null);
+            backgroundView.setVisible(false);
+        }
+        String veil = hasImage
+                ? (dark ? "rgba(0,0,0,0.20)" : "rgba(255,255,255,0.12)")
+                : "rgba(0,0,0,0)";
+        backdrop.setStyle("-fx-background-color: " + veil + ";");
+        Theme.setBrand(a);
+        updateNav(currentPage);
+    }
+
+    private static String toHex(Color c) {
+        return String.format("#%02X%02X%02X",
+                (int) Math.round(c.getRed() * 255),
+                (int) Math.round(c.getGreen() * 255),
+                (int) Math.round(c.getBlue() * 255));
+    }
+
+    private static Boolean systemDarkCache;
+
+    private static boolean systemDark() {
+        if (systemDarkCache != null)
+            return systemDarkCache;
+        try {
+            Process p = new ProcessBuilder("reg", "query",
+                    "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize",
+                    "/v", "AppsUseLightTheme")
+                    .redirectErrorStream(true).start();
+            String out = new String(p.getInputStream().readAllBytes(),
+                    java.nio.charset.StandardCharsets.UTF_8);
+            systemDarkCache = out.contains("0x0");
+        } catch (Exception e) {
+            systemDarkCache = false;
+        }
+        return systemDarkCache;
     }
 
     private void onNameChanged(String name) {

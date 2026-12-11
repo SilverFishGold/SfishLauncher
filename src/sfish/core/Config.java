@@ -21,6 +21,11 @@ public final class Config {
     public String source = "AUTO";
     public String lastVersion = "";
     public String jvmArgs = "";
+    public String accentColor = "#2F6BFF";
+    public String backgroundColor = "#F5F8FF";
+    public String backgroundImage = "";
+    public String themeMode = "light";
+    public double backgroundOpacity = 1.0;
 
     /** 账号类型：offline / microsoft。 */
     public String accountType = "offline";
@@ -58,6 +63,11 @@ public final class Config {
         c.source = p.getProperty("source", c.source);
         c.lastVersion = p.getProperty("lastVersion", c.lastVersion);
         c.jvmArgs = p.getProperty("jvmArgs", c.jvmArgs);
+        c.accentColor = p.getProperty("accentColor", c.accentColor);
+        c.backgroundColor = p.getProperty("backgroundColor", c.backgroundColor);
+        c.backgroundImage = p.getProperty("backgroundImage", c.backgroundImage);
+        c.themeMode = p.getProperty("themeMode", c.themeMode);
+        c.backgroundOpacity = parseDouble(p.getProperty("backgroundOpacity"), c.backgroundOpacity);
         c.accountType = p.getProperty("accountType", c.accountType);
         c.msRefreshToken = p.getProperty("msRefreshToken", c.msRefreshToken);
         c.msAccessToken = p.getProperty("msAccessToken", c.msAccessToken);
@@ -88,6 +98,11 @@ public final class Config {
         p.setProperty("source", source == null ? "AUTO" : source);
         p.setProperty("lastVersion", lastVersion == null ? "" : lastVersion);
         p.setProperty("jvmArgs", jvmArgs == null ? "" : jvmArgs);
+        p.setProperty("accentColor", accentColor == null ? "#2F6BFF" : accentColor);
+        p.setProperty("backgroundColor", backgroundColor == null ? "#F5F8FF" : backgroundColor);
+        p.setProperty("backgroundImage", backgroundImage == null ? "" : backgroundImage);
+        p.setProperty("themeMode", themeMode == null ? "light" : themeMode);
+        p.setProperty("backgroundOpacity", String.valueOf(backgroundOpacity));
         p.setProperty("accountType", accountType == null ? "offline" : accountType);
         p.setProperty("msRefreshToken", msRefreshToken == null ? "" : msRefreshToken);
         p.setProperty("msAccessToken", msAccessToken == null ? "" : msAccessToken);
@@ -121,6 +136,11 @@ public final class Config {
         c.source = source;
         c.lastVersion = lastVersion;
         c.jvmArgs = jvmArgs;
+        c.accentColor = accentColor;
+        c.backgroundColor = backgroundColor;
+        c.backgroundImage = backgroundImage;
+        c.themeMode = themeMode;
+        c.backgroundOpacity = backgroundOpacity;
         c.accountType = accountType;
         c.msRefreshToken = msRefreshToken;
         c.msAccessToken = msAccessToken;
@@ -134,8 +154,17 @@ public final class Config {
         return c;
     }
 
-    private static long parseLong(String s, long def) {
+    private static double parseDouble(String s, double def) {
         if (s == null || s.isBlank())
+            return def;
+        try {
+            return Math.max(0.1, Math.min(1.0, Double.parseDouble(s.trim())));
+        } catch (NumberFormatException e) {
+            return def;
+        }
+    }
+
+    private static long parseLong(String s, long def) {        if (s == null || s.isBlank())
             return def;
         try {
             return Long.parseLong(s.trim());

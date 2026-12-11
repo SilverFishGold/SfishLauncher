@@ -73,8 +73,13 @@ public final class ModsPage {
     private final Button prevPage = Ui.iconButton("chevron", "上一页", Theme.INK_2, "");
     private final Button nextPage = Ui.iconButton("chevron", "下一页", Theme.INK_2, "");
     private final ObservableList<PendingMod> pending = FXCollections.observableArrayList();
-    private final ListView<PendingMod> pendingList = new ListView<>();
+    private final VBox pendingItems = new VBox(2);
+    private final javafx.scene.control.ScrollPane pendingScroll =
+            new javafx.scene.control.ScrollPane(pendingItems);
     private final Label pendingTitle = Ui.label("待下载 0", "card-title");
+    private final Button downloadAll = new Button("全部下载");
+    private Project pendingProject;
+    private int pendingResolving;
 
     private record PendingMod(Project project, ProjectVersion version) {
     }
@@ -127,7 +132,40 @@ public final class ModsPage {
         list.setMaxWidth(Double.MAX_VALUE);
         VBox.setVgrow(list, Priority.ALWAYS);
 
-        VBox left = new VBox(9, row, filters, list,
+        pendingScroll.setFitToWidth(true);
+        pendingScroll.setHbarPolicy(javafx.scene.control.ScrollPane.ScrollBarPolicy.NEVER);
+        pendingScroll.setVbarPolicy(javafx.scene.control.ScrollPane.ScrollBarPolicy.AS_NEEDED);
+        pendingScroll.setPrefViewportHeight(46);
+        pendingScroll.setMinHeight(46);
+        pendingScroll.setMaxHeight(68);
+        pendingScroll.getStyleClass().add("pending-list");
+        pendingScroll.setStyle("-fx-background: transparent; -fx-background-color: transparent;");
+        Button clearPending = Ui.button("清空", "btn-ghost", null, Theme.INK_2);
+        clearPending.setStyle("-fx-padding: 4 9; -fx-font-size: 11px;");
+        clearPending.setOnAction(e -> {
+            pending.clear();
+            updatePendingTitle();
+        });
+        downloadAll.getStyleClass().add("btn-primary");
+        downloadAll.setStyle("-fx-padding: 4 10; -fx-font-size: 11px;");
+        downloadAll.setGraphic(sfish.ui.Icons.icon("download", 12,
+                javafx.scene.paint.Color.WHITE));
+        downloadAll.setOnAction(e -> startPending());
+        HBox pendingHeader = new HBox(6, pendingTitle, Ui.grow(), clearPending, downloadAll);
+        pendingHeader.setAlignment(Pos.CENTER_LEFT);
+        VBox pendingBox = new VBox(3, pendingHeader, pendingScroll);
+        pendingBox.getStyleClass().add("pending-box");
+        pendingBox.setPadding(new Insets(5, 8, 5, 8));
+        pending.addListener((ListChangeListener<PendingMod>) c -> {
+            updatePendingTitle();
+            rebuildPending();
+            list.refresh();
+        });
+        pendingScroll.setVisible(false);
+        pendingScroll.setManaged(false);
+        updatePendingTitle();
+
+        VBox left = new VBox(9, row, filters, list, pendingBox,
                 new HBox(8, prevPage, pageLabel, nextPage));
         HBox pager = (HBox) left.getChildren().get(left.getChildren().size() - 1);
         pager.setAlignment(Pos.CENTER_RIGHT);
@@ -233,6 +271,12 @@ public final class ModsPage {
             if (!content.versions().isEmpty())
                 versionBox.getSelectionModel().selectFirst();
             updateDownloadText();
+            Project target = pendingProject;
+            if (target != null && content.selectedProperty().get() == target
+                    && !content.versions().isEmpty()) {
+                pendingProject = null;
+                addPendingWithDeps(target, content.versions().get(0));
+            }
         });
         content.selectedProperty().addListener((o, a, b) -> showDetail(b));
         content.statusProperty().addListener((o, a, b) -> status.setText(b == null ? "" : b));
@@ -264,6 +308,10 @@ public final class ModsPage {
         b.setToggleGroup(group);
         b.setUserData(src);
         b.setOnAction(e -> {
+            if (src == ContentSource.CURSEFORGE
+                    && (launcher.config().curseForgeKey == null
+                            || launcher.config().curseForgeKey.isBlank()))
+                toast.accept("未配置 CurseForge Key，将回退 Modrinth 结果");
             source = src;
             content.setSource(src);
             resetSearch();
@@ -346,6 +394,124 @@ public final class ModsPage {
                 + (installed ? "（已安装）" : ""));
     }
 
+    private void updatePendingTitle() {
+        pendingTitle.setText("待下载 " + pending.size()
+                + (pendingResolving > 0 ? " · 检测前置…" : ""));
+        boolean empty = pending.isEmpty();
+        pendingScroll.setVisible(!empty);
+        pendingScroll.setManaged(!empty);
+        downloadAll.setDisable(empty || pendingResolving > 0);
+    }
+
+    private void rebuildPending() {
+        pendingItems.getChildren().clear();
+        for (PendingMod item : pending) {
+            StackPane icon = new StackPane();
+            icon.setMinSize(26, 26);
+            icon.setPrefSize(26, 26);
+            icon.setMaxSize(26, 26);
+            icon.getStyleClass().add("content-icon");
+            ImageView cover = new ImageView();
+            cover.setFitWidth(26);
+            cover.setFitHeight(26);
+            cover.setPreserveRatio(true);
+            cover.setSmooth(true);
+            Label fallback = new Label();
+            fallback.getStyleClass().add("content-initial");
+            icon.getChildren().addAll(cover, fallback);
+            Image image = cover(item.project().iconUrl());
+            if (image != null && !image.isError()) {
+                cover.setImage(image);
+                fallback.setVisible(false);
+            } else {
+                String t = item.project().title();
+                fallback.setText(t == null || t.isBlank() ? "M" : t.substring(0, 1).toUpperCase());
+            }
+            Label name = new Label(item.project().title());
+            name.getStyleClass().add("version-id");
+            Label meta = new Label(item.version().fileName());
+            meta.getStyleClass().add("version-meta");
+            VBox text = new VBox(0, name, meta);
+            text.setMinWidth(0);
+            Button remove = new Button("×");
+            remove.getStyleClass().add("icon-btn");
+            remove.setStyle("-fx-padding: 0; -fx-font-size: 14px;");
+            remove.setMinSize(22, 22);
+            remove.setPrefSize(22, 22);
+            remove.setOnAction(e -> pending.remove(item));
+            HBox row = new HBox(7, icon, text, Ui.grow(), remove);
+            row.setAlignment(Pos.CENTER_LEFT);
+            row.setPadding(new Insets(1, 2, 1, 2));
+            pendingItems.getChildren().add(row);
+        }
+    }
+
+    private boolean pendingContains(Project p) {
+        if (p == null)
+            return false;
+        for (PendingMod item : pending)
+            if (item.project().id().equals(p.id()))
+                return true;
+        return false;
+    }
+
+    private boolean addPending(Project p, ProjectVersion v) {
+        if (p == null || v == null || v.url() == null)
+            return false;
+        for (PendingMod item : pending)
+            if (item.project().id().equals(p.id()) && item.version().id().equals(v.id()))
+                return false;
+        pending.add(new PendingMod(p, v));
+        return true;
+    }
+
+    private void togglePending(Project p) {
+        if (pendingContains(p)) {
+            pending.removeIf(item -> item.project().id().equals(p.id()));
+            toast.accept("已移出待下载");
+            return;
+        }
+        if (content.selectedProperty().get() == p && versionBox.getValue() != null) {
+            addPendingWithDeps(p, versionBox.getValue());
+            return;
+        }
+        pendingProject = p;
+        content.select(p, loader());
+        toast.accept("正在读取版本…");
+    }
+
+    private void addPendingWithDeps(Project p, ProjectVersion v) {
+        boolean added = addPending(p, v);
+        if (added)
+            toast.accept("已加入待下载：" + p.title());
+        pendingResolving++;
+        updatePendingTitle();
+        content.resolveDependencies(p, v, loader(), deps -> {
+            int count = 0;
+            for (ContentService.ResolvedDependency dep : deps)
+                if (addPending(dep.project(), dep.version()))
+                    count++;
+            pendingResolving = Math.max(0, pendingResolving - 1);
+            updatePendingTitle();
+            if (count > 0)
+                toast.accept("已自动加入 " + count + " 个前置模组");
+        }, error -> {
+            pendingResolving = Math.max(0, pendingResolving - 1);
+            updatePendingTitle();
+            toast.accept("前置检测失败：" + error);
+        });
+    }
+
+    private void startPending() {
+        if (pending.isEmpty() || pendingResolving > 0)
+            return;
+        var jobs = java.util.List.copyOf(pending);
+        pending.clear();
+        for (PendingMod item : jobs)
+            content.download(item.project(), item.version(), toast);
+        toast.accept("开始下载 " + jobs.size() + " 个文件");
+    }
+
     private boolean isInstalled(ProjectVersion v) {
         if (v == null || v.fileName() == null || v.fileName().isBlank())
             return false;
@@ -367,7 +533,14 @@ public final class ModsPage {
         if (cached != null)
             return cached;
         try {
-            Image image = new Image(url, 76, 76, true, true, true);
+            String fetch = url;
+            if (url.toLowerCase().endsWith(".webp")) {
+                // JavaFX 21 不能解码 WebP，转成 PNG 再加载。
+                fetch = "https://wsrv.nl/?url=" + java.net.URLEncoder.encode(
+                        url, java.nio.charset.StandardCharsets.UTF_8)
+                        + "&output=png&w=76&h=76";
+            }
+            Image image = new Image(fetch, 76, 76, true, true, true);
             covers.put(url, image);
             return image;
         } catch (Exception e) {
@@ -398,12 +571,17 @@ public final class ModsPage {
         private final StackPane icon = new StackPane();
         private final ImageView cover = new ImageView();
         private final Label fallback = new Label();
+        private final Button add = new Button();
+        private final Label addGlyph = new Label("+");
+        private final StackPane graphic = new StackPane();
 
         Cell() {
             name.getStyleClass().add("version-id");
             by.getStyleClass().add("version-meta");
             text.getStyleClass().add("hint");
-            text.setMaxWidth(430);
+            text.setMaxWidth(300);
+            body.setMinWidth(0);
+            HBox.setHgrow(body, Priority.ALWAYS);
             icon.setMinSize(38, 38);
             icon.setPrefSize(38, 38);
             icon.getStyleClass().add("content-icon");
@@ -414,11 +592,31 @@ public final class ModsPage {
             cover.setVisible(false);
             fallback.getStyleClass().add("content-initial");
             icon.getChildren().addAll(cover, fallback);
-            HBox root = new HBox(10, icon, body);
+            add.getStyleClass().add("icon-btn");
+            add.setStyle("-fx-background-color: transparent; -fx-padding: 0;");
+            addGlyph.setStyle("-fx-text-fill: #2F6BFF; -fx-font-size: 18px; -fx-font-weight: bold;");
+            addGlyph.setMouseTransparent(true);
+            add.setGraphic(addGlyph);
+            add.setMinSize(28, 28);
+            add.setPrefSize(28, 28);
+            add.setMaxSize(28, 28);
+            add.setTooltip(new javafx.scene.control.Tooltip("加入待下载"));
+            add.setOnAction(e -> {
+                Project p = getItem();
+                if (p != null)
+                    togglePending(p);
+            });
+            HBox root = new HBox(10, icon, body, add);
+            body.setMinWidth(0);
+            body.setPrefWidth(300);
+            body.setMaxWidth(300);
             root.setAlignment(Pos.CENTER_LEFT);
             root.getStyleClass().add("version-row");
+            graphic.setAlignment(Pos.CENTER_LEFT);
+            graphic.getChildren().setAll(root);
+            graphic.setMaxWidth(Double.MAX_VALUE);
             setPadding(Insets.EMPTY);
-            setGraphic(root);
+            setGraphic(graphic);
         }
 
         @Override
@@ -444,7 +642,69 @@ public final class ModsPage {
                 fallback.setText(p.title() == null || p.title().isBlank()
                         ? "M" : p.title().substring(0, 1).toUpperCase());
             }
-            setGraphic(icon.getParent());
+            boolean queued = pendingContains(p);
+            addGlyph.setText(queued ? "✓" : "+");
+            add.setTooltip(new javafx.scene.control.Tooltip(queued ? "移出待下载" : "加入待下载"));
+            setGraphic(graphic);
+        }
+    }
+
+    private final class PendingCell extends ListCell<PendingMod> {
+        private final Label name = new Label();
+        private final Label meta = new Label();
+        private final StackPane icon = new StackPane();
+        private final ImageView cover = new ImageView();
+        private final Label fallback = new Label();
+        private final Button remove = new Button("×");
+
+        PendingCell() {
+            name.getStyleClass().add("version-id");
+            meta.getStyleClass().add("version-meta");
+            icon.setMinSize(26, 26);
+            icon.setPrefSize(26, 26);
+            icon.setMaxSize(26, 26);
+            icon.getStyleClass().add("content-icon");
+            cover.setFitWidth(26);
+            cover.setFitHeight(26);
+            cover.setPreserveRatio(true);
+            cover.setSmooth(true);
+            fallback.getStyleClass().add("content-initial");
+            icon.getChildren().addAll(cover, fallback);
+            remove.getStyleClass().add("icon-btn");
+            remove.setMinSize(22, 22);
+            remove.setPrefSize(22, 22);
+            remove.setStyle("-fx-padding: 0; -fx-font-size: 14px;");
+            remove.setTooltip(new javafx.scene.control.Tooltip("移出待下载"));
+            VBox text = new VBox(0, name, meta);
+            text.setMinWidth(0);
+            HBox row = new HBox(7, icon, text, Ui.grow(), remove);
+            row.setAlignment(Pos.CENTER_LEFT);
+            setGraphic(row);
+            setPadding(new Insets(1, 4, 1, 4));
+        }
+
+        @Override
+        protected void updateItem(PendingMod item, boolean empty) {
+            super.updateItem(item, empty);
+            if (empty || item == null) {
+                setGraphic(null);
+                return;
+            }
+            name.setText(item.project().title());
+            meta.setText(item.version().fileName());
+            Image image = ModsPage.this.cover(item.project().iconUrl());
+            if (image != null && !image.isError()) {
+                cover.setImage(image);
+                cover.setVisible(true);
+                fallback.setVisible(false);
+            } else {
+                cover.setImage(null);
+                cover.setVisible(false);
+                fallback.setVisible(true);
+                String t = item.project().title();
+                fallback.setText(t == null || t.isBlank() ? "M" : t.substring(0, 1).toUpperCase());
+            }
+            remove.setOnAction(e -> pending.remove(item));
         }
     }
 }

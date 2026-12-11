@@ -1,0 +1,1250 @@
+/* SFish Launcher — 蓝白极简主题 */
+
+.root {
+    -brand: #2F6BFF;
+    -brand-dark: #2258E8;
+    -brand-soft: #EAF2FF;
+    -brand-soft-2: #F4F8FF;
+    -ink: #16233B;
+    -ink-2: #5B6B85;
+    -muted: #8B9AB0;
+    -line: #E5EDFA;
+    -bg: #F5F8FF;
+    -panel: #FFFFFF;
+    -panel-soft: #F7FAFF;
+    -panel-hover: #EEF4FF;
+    -success: #1FA971;
+    -danger: #E14D5A;
+
+    -fx-font-family: "Microsoft YaHei UI";
+    -fx-font-size: 13px;
+    -fx-text-fill: -ink;
+    -fx-focus-color: transparent;
+    -fx-faint-focus-color: transparent;
+}
+
+.window {
+    -fx-background-color: -bg;
+    -fx-background-radius: 22;
+}
+
+.page-host {
+    -fx-background-color: transparent;
+}
+
+.sidebar {
+    -fx-background-color: -panel;
+    -fx-background-radius: 22 0 0 22;
+}
+
+/* ---------- 侧栏 ---------- */
+
+.logo-mark {
+    -fx-background-color: -brand;
+    -fx-background-radius: 13;
+    -fx-effect: dropshadow(gaussian, rgba(47, 107, 255, 0.30), 14, 0, 0, 5);
+}
+
+.logo-title {
+    -fx-font-family: "Segoe UI";
+    -fx-font-size: 23px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -ink;
+}
+
+.logo-sub {
+    -fx-font-family: "Segoe UI";
+    -fx-font-size: 8px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -muted;
+}
+
+.nav-item {
+    -fx-background-color: transparent;
+    -fx-background-radius: 11;
+    -fx-padding: 10 13;
+    -fx-cursor: hand;
+}
+
+.nav-item:hover {
+    -fx-background-color: -panel-soft;
+}
+
+.nav-item.active {
+    -fx-background-color: -brand-soft;
+}
+
+.nav-item .label {
+    -fx-text-fill: -ink-2;
+    -fx-font-size: 13px;
+}
+
+.nav-item.active .label {
+    -fx-text-fill: -brand;
+    -fx-font-weight: bold;
+}
+
+.nav-badge {
+    -fx-background-color: -panel-soft;
+    -fx-background-radius: 20;
+    -fx-text-fill: #7A8BA6;
+    -fx-font-size: 9.5px;
+    -fx-padding: 2 7;
+}
+
+.nav-item.active .nav-badge {
+    -fx-background-color: -panel;
+    -fx-text-fill: -brand;
+}
+
+.account-card {
+    -fx-background-color: #F7FAFF;
+    -fx-background-radius: 14;
+    -fx-padding: 10;
+    -fx-cursor: hand;
+}
+
+.account-card:hover {
+    -fx-background-color: -panel-hover;
+}
+
+.account-name {
+    -fx-font-size: 12.5px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -ink;
+}
+
+.account-role {
+    -fx-font-size: 10px;
+    -fx-text-fill: -muted;
+}
+
+.sidebar-foot {
+    -fx-font-size: 10px;
+    -fx-text-fill: #A6B3C6;
+}
+
+/* ---------- 顶栏 ---------- */
+
+.titlebar {
+    -fx-padding: 0 18 0 26;
+}
+
+.crumb {
+    -fx-font-size: 11px;
+    -fx-text-fill: -muted;
+}
+
+.window-title {
+    -fx-font-size: 14.5px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -ink;
+}
+
+.source-chip {
+    -fx-background-color: #F1F6FF;
+    -fx-background-radius: 20;
+    -fx-padding: 6 12;
+    -fx-cursor: hand;
+}
+
+.source-chip:hover {
+    -fx-background-color: #E7F0FF;
+}
+
+.source-chip .label {
+    -fx-font-size: 10.5px;
+    -fx-text-fill: #5D7395;
+}
+
+.source-dot {
+    -fx-fill: #35B37E;
+}
+
+.icon-btn {
+    -fx-background-color: transparent;
+    -fx-background-radius: 9;
+    -fx-padding: 7;
+    -fx-cursor: hand;
+}
+
+.icon-btn:hover {
+    -fx-background-color: -panel-hover;
+}
+
+.window-btn {
+    -fx-background-color: transparent;
+    -fx-background-radius: 9;
+    -fx-padding: 7 9;
+    -fx-cursor: hand;
+}
+
+.window-btn:hover {
+    -fx-background-color: -panel-hover;
+}
+
+.close-btn:hover {
+    -fx-background-color: #FFE7EA;
+}
+
+/* ---------- 通用文字 ---------- */
+
+.page-title {
+    -fx-font-size: 25px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -ink;
+}
+
+.page-subtitle {
+    -fx-font-size: 12px;
+    -fx-text-fill: -muted;
+}
+
+.section-title {
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -ink;
+}
+
+.caption {
+    -fx-font-size: 10.5px;
+    -fx-text-fill: -muted;
+}
+
+.hint {
+    -fx-font-size: 10.5px;
+    -fx-text-fill: -muted;
+}
+
+.value-strong {
+    -fx-font-size: 19px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -ink;
+}
+
+.value-label {
+    -fx-font-size: 10.5px;
+    -fx-text-fill: -muted;
+}
+
+.link {
+    -fx-font-size: 11.5px;
+    -fx-text-fill: -brand;
+    -fx-cursor: hand;
+}
+
+.link:hover {
+    -fx-underline: true;
+}
+
+.divider {
+    -fx-background-color: -line;
+    -fx-min-height: 1;
+    -fx-pref-height: 1;
+    -fx-max-height: 1;
+}
+
+/* ---------- 卡片 ---------- */
+
+.card {
+    -fx-background-color: -panel;
+    -fx-background-radius: 18;
+    -fx-border-color: #E8EFFB;
+    -fx-border-radius: 18;
+    -fx-border-width: 1;
+    -fx-padding: 20;
+    -fx-effect: dropshadow(gaussian, rgba(31, 83, 168, 0.06), 20, 0.06, 0, 7);
+}
+
+.card-title {
+    -fx-font-size: 13.5px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -ink;
+}
+
+.stat-card {
+    -fx-background-color: -panel;
+    -fx-background-radius: 16;
+    -fx-border-color: #E9F0FB;
+    -fx-border-radius: 16;
+    -fx-border-width: 1;
+    -fx-padding: 16 18;
+    -fx-effect: dropshadow(gaussian, rgba(31, 83, 168, 0.05), 16, 0.05, 0, 5);
+}
+
+.stat-value {
+    -fx-font-size: 19px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -ink;
+}
+
+.stat-label {
+    -fx-font-size: 10.5px;
+    -fx-text-fill: -muted;
+}
+
+.icon-bubble {
+    -fx-alignment: center;
+}
+
+/* ---------- Hero ---------- */
+
+.hero {
+    -fx-background-color: -brand;
+    -fx-background-radius: 22;
+    -fx-effect: dropshadow(gaussian, rgba(35, 96, 220, 0.28), 26, 0.10, 0, 12);
+}
+
+.hero-circle {
+    -fx-fill: rgba(255, 255, 255, 0.09);
+}
+
+.hero-eyebrow {
+    -fx-font-size: 10px;
+    -fx-font-weight: bold;
+    -fx-text-fill: rgba(255, 255, 255, 0.72);
+}
+
+.hero-title {
+    -fx-font-size: 31px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #FFFFFF;
+}
+
+.hero-sub {
+    -fx-font-size: 12.5px;
+    -fx-text-fill: rgba(255, 255, 255, 0.84);
+}
+
+.hero-version {
+    -fx-font-family: "Segoe UI";
+    -fx-font-size: 44px;
+    -fx-font-weight: bold;
+    -fx-text-fill: rgba(255, 255, 255, 0.28);
+}
+
+.hero-version-label {
+    -fx-font-size: 9px;
+    -fx-font-weight: bold;
+    -fx-text-fill: rgba(255, 255, 255, 0.55);
+}
+
+.hero-chip {
+    -fx-background-color: rgba(255, 255, 255, 0.16);
+    -fx-background-radius: 20;
+    -fx-padding: 5 11;
+}
+
+.hero-chip .label {
+    -fx-font-size: 10.5px;
+    -fx-text-fill: #FFFFFF;
+}
+
+.hero-meta {
+    -fx-background-color: rgba(255, 255, 255, 0.16);
+    -fx-background-radius: 20;
+    -fx-padding: 5 11;
+    -fx-font-size: 10.5px;
+    -fx-text-fill: #FFFFFF;
+}
+
+.soft-chip {
+    -fx-background-color: -panel;
+    -fx-background-radius: 20;
+    -fx-border-color: #E8EFFB;
+    -fx-border-radius: 20;
+    -fx-padding: 6 12;
+}
+
+.soft-chip .label {
+    -fx-text-fill: -ink-2;
+}
+
+/* ---------- 按钮 ---------- */
+
+.btn-primary {
+    -fx-background-color: -brand;
+    -fx-text-fill: #FFFFFF;
+    -fx-font-size: 12.5px;
+    -fx-font-weight: bold;
+    -fx-background-radius: 11;
+    -fx-padding: 10 20;
+    -fx-cursor: hand;
+    -fx-effect: dropshadow(gaussian, rgba(47, 107, 255, 0.24), 12, 0.08, 0, 5);
+}
+
+.btn-primary:hover {
+    -fx-background-color: -brand-dark;
+}
+
+.btn-primary:disabled {
+    -fx-opacity: 0.55;
+    -fx-effect: null;
+}
+
+.btn-white {
+    -fx-background-color: -panel;
+    -fx-text-fill: -brand-dark;
+    -fx-font-size: 12.5px;
+    -fx-font-weight: bold;
+    -fx-background-radius: 11;
+    -fx-padding: 10 20;
+    -fx-cursor: hand;
+    -fx-effect: dropshadow(gaussian, rgba(12, 45, 120, 0.18), 12, 0.08, 0, 4);
+}
+
+.btn-white:hover {
+    -fx-background-color: #F2F7FF;
+}
+
+.btn-glass {
+    -fx-background-color: rgba(255, 255, 255, 0.16);
+    -fx-border-color: rgba(255, 255, 255, 0.30);
+    -fx-border-radius: 11;
+    -fx-background-radius: 11;
+    -fx-text-fill: #FFFFFF;
+    -fx-font-size: 12.5px;
+    -fx-padding: 10 18;
+    -fx-cursor: hand;
+}
+
+.btn-glass:hover {
+    -fx-background-color: rgba(255, 255, 255, 0.24);
+}
+
+.btn-ghost {
+    -fx-background-color: transparent;
+    -fx-text-fill: -ink-2;
+    -fx-font-size: 12px;
+    -fx-background-radius: 10;
+    -fx-border-color: #E2EAF7;
+    -fx-border-radius: 10;
+    -fx-padding: 9 16;
+    -fx-cursor: hand;
+}
+
+.btn-ghost:hover {
+    -fx-background-color: -panel-soft;
+    -fx-text-fill: -brand;
+    -fx-border-color: #CFE0FF;
+}
+
+.btn-danger {
+    -fx-background-color: #FFF0F2;
+    -fx-text-fill: -danger;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-background-radius: 10;
+    -fx-padding: 9 16;
+    -fx-cursor: hand;
+}
+
+.btn-danger:hover {
+    -fx-background-color: #FFE1E6;
+}
+
+.btn-text {
+    -fx-background-color: transparent;
+    -fx-text-fill: -brand;
+    -fx-font-size: 11.5px;
+    -fx-padding: 4 6;
+    -fx-cursor: hand;
+}
+
+.btn-text:hover {
+    -fx-underline: true;
+}
+
+/* ---------- 徽标 ---------- */
+
+.badge {
+    -fx-background-radius: 20;
+    -fx-padding: 2 8;
+    -fx-font-size: 9.5px;
+    -fx-font-weight: bold;
+}
+
+.badge-release {
+    -fx-background-color: #E8F8F1;
+    -fx-text-fill: #19966A;
+}
+
+.badge-snapshot {
+    -fx-background-color: #FFF3E2;
+    -fx-text-fill: #C07A14;
+}
+
+.badge-old {
+    -fx-background-color: #F1F4F9;
+    -fx-text-fill: -muted;
+}
+
+.badge-installed {
+    -fx-background-color: -brand-soft;
+    -fx-text-fill: -brand;
+}
+
+.badge-muted {
+    -fx-background-color: #F2F5FA;
+    -fx-text-fill: -muted;
+}
+
+/* ---------- 表单 ---------- */
+
+.field {
+    -fx-background-color: #F8FAFF;
+    -fx-background-radius: 10;
+    -fx-border-color: #E2EAF7;
+    -fx-border-radius: 10;
+    -fx-border-width: 1;
+    -fx-padding: 9 12;
+    -fx-font-size: 12.5px;
+    -fx-text-fill: -ink;
+    -fx-prompt-text-fill: -muted;
+    -fx-highlight-fill: #CFE1FF;
+    -fx-highlight-text-fill: -ink;
+}
+
+.field:focused {
+    -fx-background-color: -panel;
+    -fx-border-color: #9DC2FF;
+}
+
+.search-box {
+    -fx-background-color: -panel;
+    -fx-background-radius: 11;
+    -fx-border-color: #E5EDFA;
+    -fx-border-radius: 11;
+    -fx-padding: 0 12 0 12;
+}
+
+.search-box .text-field {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-background-insets: 0;
+    -fx-padding: 9 0;
+    -fx-font-size: 12px;
+}
+
+.seg-group {
+    -fx-background-color: #EEF3FC;
+    -fx-background-radius: 11;
+    -fx-padding: 3;
+}
+
+.seg {
+    -fx-background-color: transparent;
+    -fx-background-radius: 8;
+    -fx-text-fill: -ink-2;
+    -fx-font-size: 11.5px;
+    -fx-padding: 6 14;
+    -fx-cursor: hand;
+}
+
+.seg:hover {
+    -fx-text-fill: -ink;
+}
+
+.seg:selected {
+    -fx-background-color: -panel;
+    -fx-text-fill: -brand;
+    -fx-font-weight: bold;
+    -fx-effect: dropshadow(gaussian, rgba(31, 83, 168, 0.10), 6, 0, 0, 2);
+}
+
+.check-box {
+    -fx-font-size: 12px;
+    -fx-text-fill: -ink-2;
+}
+
+.check-box .box {
+    -fx-background-color: -panel;
+    -fx-border-color: #CBD9EE;
+    -fx-border-radius: 5;
+    -fx-background-radius: 5;
+}
+
+.check-box:selected .box {
+    -fx-background-color: -brand;
+    -fx-border-color: -brand;
+}
+
+.check-box:selected .mark {
+    -fx-background-color: -panel;
+}
+
+.slider .track {
+    -fx-background-color: #E6EEFB;
+    -fx-background-radius: 4;
+    -fx-pref-height: 6;
+}
+
+.slider .thumb {
+    -fx-background-color: -brand;
+    -fx-background-radius: 10;
+    -fx-pref-width: 17;
+    -fx-pref-height: 17;
+    -fx-effect: dropshadow(gaussian, rgba(47, 107, 255, 0.30), 6, 0, 0, 2);
+}
+
+.progress-bar {
+    -fx-pref-height: 7;
+}
+
+.progress-bar > .track {
+    -fx-background-color: #E9F0FD;
+    -fx-background-radius: 5;
+    -fx-background-insets: 0;
+}
+
+.progress-bar > .bar {
+    -fx-background-color: -brand;
+    -fx-background-radius: 5;
+    -fx-background-insets: 0;
+    -fx-padding: 3;
+}
+
+/* ---------- 版本列表 ---------- */
+
+.version-list {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+}
+
+.version-list .virtual-flow,
+.version-list .clipped-container,
+.version-list .sheet {
+    -fx-background-color: transparent;
+}
+
+.version-list .list-cell {
+    -fx-background-color: transparent;
+    -fx-padding: 0 2 8 2;
+}
+
+.version-list .list-cell:filled:selected,
+.version-list .list-cell:filled:hover {
+    -fx-background-color: transparent;
+}
+
+.version-row {
+    -fx-background-color: -panel;
+    -fx-background-radius: 14;
+    -fx-border-color: #E8EFFB;
+    -fx-border-radius: 14;
+    -fx-border-width: 1;
+    -fx-padding: 11 15;
+    -fx-cursor: hand;
+}
+
+.version-row:hover {
+    -fx-border-color: #BFD6FF;
+    -fx-effect: dropshadow(gaussian, rgba(31, 83, 168, 0.07), 10, 0, 0, 3);
+}
+
+.version-row.selected {
+    -fx-background-color: #F3F8FF;
+    -fx-border-color: #7FACFF;
+    -fx-border-width: 1.3;
+}
+
+.version-id {
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -ink;
+}
+
+.version-meta {
+    -fx-font-size: 10.5px;
+    -fx-text-fill: -muted;
+}
+
+.installed-dot {
+    -fx-fill: #34B37F;
+}
+
+/* ---------- 详情 ---------- */
+
+.detail-title {
+    -fx-font-size: 27px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -ink;
+}
+
+.kv-key {
+    -fx-font-size: 11px;
+    -fx-text-fill: -muted;
+}
+
+.kv-value {
+    -fx-font-size: 11.5px;
+    -fx-text-fill: -ink-2;
+}
+
+/* ---------- 滚动 ---------- */
+
+.transparent-scroll {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+}
+
+.transparent-scroll > .viewport {
+    -fx-background-color: transparent;
+}
+
+.transparent-scroll > .corner {
+    -fx-background-color: transparent;
+}
+
+.scroll-bar:vertical {
+    -fx-background-color: transparent;
+    -fx-pref-width: 10;
+}
+
+.scroll-bar:vertical .track {
+    -fx-background-color: transparent;
+}
+
+.scroll-bar:vertical .thumb {
+    -fx-background-color: #CBD9EE;
+    -fx-background-radius: 5;
+}
+
+.scroll-bar:vertical .thumb:hover {
+    -fx-background-color: #AAC4EA;
+}
+
+.scroll-bar .increment-button,
+.scroll-bar .decrement-button {
+    -fx-opacity: 0;
+    -fx-padding: 0;
+}
+
+.scroll-bar .increment-arrow,
+.scroll-bar .decrement-arrow {
+    -fx-padding: 0;
+    -fx-shape: "";
+}
+
+/* ---------- 状态栏 ---------- */
+
+.statusbar {
+    -fx-background-color: #FBFDFF;
+    -fx-border-color: -line transparent transparent transparent;
+    -fx-border-width: 1 0 0 0;
+    -fx-padding: 0 22;
+}
+
+.status-text {
+    -fx-font-size: 10.5px;
+    -fx-text-fill: #7C8CA5;
+}
+
+.status-meta {
+    -fx-font-size: 10px;
+    -fx-text-fill: -muted;
+}
+
+.status-dot {
+    -fx-fill: #35B37E;
+}
+
+/* ---------- 日志浮层 ---------- */
+
+.log-scrim {
+    -fx-background-color: rgba(12, 25, 48, 0.30);
+}
+
+.log-sheet {
+    -fx-background-color: -panel;
+    -fx-background-radius: 20 20 0 0;
+    -fx-padding: 16 22 14 22;
+    -fx-effect: dropshadow(gaussian, rgba(10, 30, 70, 0.22), 28, 0.10, 0, -8);
+}
+
+.log-area {
+    -fx-background-color: #0E1A2F;
+    -fx-text-fill: #C7D5EA;
+    -fx-font-family: "Consolas";
+    -fx-font-size: 11px;
+    -fx-background-radius: 12;
+    -fx-border-color: transparent;
+    -fx-padding: 10;
+}
+
+.log-area .content {
+    -fx-background-color: #0E1A2F;
+    -fx-background-radius: 12;
+}
+
+.log-area .scroll-pane,
+.log-area .scroll-pane .viewport {
+    -fx-background-color: #0E1A2F;
+}
+
+/* ---------- Toast ---------- */
+
+.toast {
+    -fx-background-color: #16233B;
+    -fx-background-radius: 12;
+    -fx-padding: 10 18;
+    -fx-effect: dropshadow(gaussian, rgba(9, 24, 54, 0.28), 18, 0.08, 0, 6);
+}
+
+.toast .label {
+    -fx-text-fill: #FFFFFF;
+    -fx-font-size: 11.5px;
+}
+
+.toast.error {
+    -fx-background-color: #B83644;
+}
+
+.login-code {
+    -fx-font-family: "Consolas";
+    -fx-font-size: 32px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -brand;
+    -fx-background-color: #F2F7FF;
+    -fx-background-radius: 14;
+    -fx-padding: 14 18;
+}
+
+/* ---------- 其它 ---------- */
+
+.tooltip {
+    -fx-background-color: #16233B;
+    -fx-text-fill: #FFFFFF;
+    -fx-background-radius: 8;
+    -fx-font-size: 10.5px;
+    -fx-padding: 6 10;
+}
+
+.empty-title {
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #6B7C96;
+}
+
+.empty-sub {
+    -fx-font-size: 11px;
+    -fx-text-fill: #9AA8BC;
+}
+
+.watermark {
+    -fx-opacity: 0.16;
+}
+
+/* ---------- 资源中心 ---------- */
+
+.content-list {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+}
+
+.content-list .virtual-flow,
+.content-list .clipped-container,
+.content-list .sheet {
+    -fx-background-color: transparent;
+}
+
+.content-list .list-cell {
+    -fx-background-color: transparent;
+    -fx-padding: 0 2 8 2;
+}
+
+.content-list .list-cell:filled:selected,
+.content-list .list-cell:filled:hover {
+    -fx-background-color: transparent;
+}
+
+.content-row {
+    -fx-background-color: -panel;
+    -fx-background-radius: 14;
+    -fx-border-color: #E8EFFB;
+    -fx-border-radius: 14;
+    -fx-border-width: 1;
+    -fx-padding: 10 14;
+    -fx-cursor: hand;
+}
+
+.content-row:hover {
+    -fx-border-color: #BFD6FF;
+    -fx-effect: dropshadow(gaussian, rgba(31, 83, 168, 0.07), 10, 0, 0, 3);
+}
+
+.content-row.selected {
+    -fx-background-color: #F3F8FF;
+    -fx-border-color: #7FACFF;
+    -fx-border-width: 1.3;
+}
+
+.combo {
+    -fx-background-color: #F8FAFF;
+    -fx-background-radius: 10;
+    -fx-border-color: #E2EAF7;
+    -fx-border-radius: 10;
+    -fx-border-width: 1;
+    -fx-padding: 4 8;
+    -fx-font-size: 11.5px;
+}
+
+.combo .list-cell {
+    -fx-background-color: transparent;
+    -fx-text-fill: -ink;
+    -fx-font-size: 11.5px;
+}
+
+.combo .arrow {
+    -fx-background-color: -ink-2;
+}
+
+.combo-popup .list-view {
+    -fx-background-color: -panel;
+    -fx-background-radius: 10;
+    -fx-border-color: #E2EAF7;
+    -fx-border-radius: 10;
+}
+
+.combo-popup .list-cell {
+    -fx-background-color: transparent;
+    -fx-text-fill: -ink;
+    -fx-padding: 7 10;
+}
+
+/* ---------- 实例库 ---------- */
+
+.instance-card {
+    -fx-background-color: -panel;
+    -fx-background-radius: 16;
+    -fx-border-color: #E8EFFB;
+    -fx-border-radius: 16;
+    -fx-border-width: 1;
+    -fx-padding: 14 16;
+    -fx-cursor: hand;
+    -fx-effect: dropshadow(gaussian, rgba(31, 83, 168, 0.05), 14, 0, 0, 4);
+}
+
+.instance-card:hover {
+    -fx-border-color: #BFD6FF;
+}
+
+.instance-card.current {
+    -fx-background-color: #F4F9FF;
+    -fx-border-color: #7FACFF;
+    -fx-border-width: 1.3;
+}
+
+.instance-icon {
+    -fx-alignment: center;
+    -fx-background-radius: 16;
+}
+
+.instance-initial {
+    -fx-font-family: "Segoe UI";
+    -fx-font-size: 22px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -brand;
+}
+
+.instance-card.current .instance-initial {
+    -fx-text-fill: #FFFFFF;
+}
+
+.instance-name {
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -ink;
+}
+
+
+.combo-popup .list-cell:hover {
+    -fx-background-color: #F2F7FF;
+}
+
+/* ---------- 下载游戏 / 模组 ---------- */
+
+.loader-tab, .source-tab {
+    -fx-background-color: -panel-soft;
+    -fx-text-fill: -ink-2;
+    -fx-background-radius: 10;
+    -fx-padding: 9 14;
+    -fx-cursor: hand;
+    -fx-border-color: transparent;
+    -fx-font-size: 12.5px;
+}
+
+.loader-tab:hover, .source-tab:hover {
+    -fx-background-color: -brand-soft;
+}
+
+.loader-tab:selected, .source-tab:selected {
+    -fx-background-color: -brand;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+}
+
+.content-icon {
+    -fx-background-color: -brand-soft;
+    -fx-background-radius: 11;
+    -fx-alignment: center;
+}
+
+.content-initial {
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -brand;
+}
+
+.download-title {
+    -fx-font-size: 13.5px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -ink;
+}
+
+.intro-title {
+    -fx-font-size: 34px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #1B4FA8;
+}
+
+.intro-sub {
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #7F9BC8;
+}
+
+.pending-box {
+    -fx-background-color: -panel-soft;
+    -fx-background-radius: 12;
+    -fx-border-color: -line;
+    -fx-border-radius: 12;
+}
+
+.pending-list {
+    -fx-background-color: transparent;
+    -fx-control-inner-background: transparent;
+    -fx-padding: 0;
+}
+
+.pending-list .list-cell {
+    -fx-background-color: transparent;
+    -fx-padding: 0;
+}
+
+/* ---------- 深色主题 ---------- */
+
+.dark .sidebar {
+    -fx-background-color: #131D2F;
+}
+
+.dark .account-card {
+    -fx-background-color: #182236;
+}
+
+.dark .account-card:hover {
+    -fx-background-color: #243554;
+}
+
+.dark .card,
+.dark .stat-card,
+.dark .instance-card,
+.dark .version-row,
+.dark .content-row,
+.dark .soft-chip,
+.dark .search-box,
+.dark .field,
+.dark .seg:selected,
+.dark .check-box .box,
+.dark .combo-popup .list-view,
+.dark .log-sheet {
+    -fx-background-color: #182236;
+    -fx-border-color: #2A3852;
+}
+
+.dark .page-title,
+.dark .section-title,
+.dark .card-title,
+.dark .stat-value,
+.dark .instance-name,
+.dark .version-id,
+.dark .detail-title,
+.dark .window-title,
+.dark .crumb,
+.dark .nav-item .label,
+.dark .account-name {
+    -fx-text-fill: #E8EEF9;
+}
+
+.dark .page-subtitle,
+.dark .hint,
+.dark .caption,
+.dark .stat-label,
+.dark .version-meta,
+.dark .sidebar-foot,
+.dark .account-role,
+.dark .field,
+.dark .combo-box .list-cell {
+    -fx-text-fill: #AAB8CC;
+}
+
+.dark .nav-item:hover,
+.dark .icon-btn:hover,
+.dark .window-btn:hover,
+.dark .btn-ghost:hover {
+    -fx-background-color: #243554;
+}
+
+.dark .btn-ghost,
+.dark .btn-text {
+    -fx-text-fill: #C7D5EA;
+}
+
+.dark .list-view,
+.dark .list-cell,
+.dark .scroll-pane,
+.dark .scroll-pane .viewport {
+    -fx-background-color: transparent;
+}
+
+.dark .titlebar,
+.dark .statusbar {
+    -fx-background-color: transparent;
+}
+
+.dark .pending-box {
+    -fx-background-color: #1B2740;
+    -fx-border-color: #2A3852;
+}
+
+/* ---------- 下拉菜单 ---------- */
+
+.combo-box-popup .list-view {
+    -fx-background-color: -panel;
+    -fx-background-radius: 12;
+    -fx-border-color: -line;
+    -fx-border-radius: 12;
+    -fx-padding: 5;
+    -fx-effect: dropshadow(gaussian, rgba(20, 45, 90, 0.18), 16, 0.05, 0, 6);
+}
+
+.combo-box-popup .list-cell {
+    -fx-background-color: transparent;
+    -fx-background-radius: 8;
+    -fx-text-fill: -ink;
+    -fx-padding: 7 10;
+}
+
+.combo-box-popup .list-cell:hover,
+.combo-box-popup .list-cell:filled:selected {
+    -fx-background-color: -panel-hover;
+    -fx-text-fill: -brand;
+}
+
+.combo-box .arrow-button {
+    -fx-background-color: transparent;
+}
+
+.combo-box .arrow {
+    -fx-background-color: -muted;
+}
+
+/* ---------- 关于作者 ---------- */
+
+.author-avatar {
+    -fx-background-color: -brand;
+    -fx-background-radius: 18;
+}
+
+.author-avatar-text {
+    -fx-font-family: "Segoe UI";
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+    -fx-text-fill: white;
+}
+
+.author-name {
+    -fx-font-size: 19px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -ink;
+}
+
+.author-role {
+    -fx-font-size: 11px;
+    -fx-text-fill: -muted;
+}
+
+.social-link {
+    -fx-background-color: -panel-soft;
+    -fx-background-radius: 12;
+    -fx-padding: 8 12;
+    -fx-cursor: hand;
+    -fx-border-color: -line;
+    -fx-border-radius: 12;
+}
+
+.social-link:hover {
+    -fx-background-color: -panel-hover;
+}
+
+.social-badge {
+    -fx-background-radius: 10;
+    -fx-alignment: center;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-text-fill: white;
+}
+
+.social-title {
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -ink;
+}
+
+.social-sub {
+    -fx-font-size: 9.5px;
+    -fx-text-fill: -muted;
+}
+
+/* ---------- 颜色选择器 ---------- */
+
+.color-picker {
+    -fx-background-color: -panel;
+    -fx-background-radius: 10;
+    -fx-border-color: -line;
+    -fx-border-radius: 10;
+    -fx-padding: 3 8;
+    -fx-pref-height: 34;
+}
+
+.color-picker:hover {
+    -fx-border-color: -brand;
+}
+
+.color-picker .label {
+    -fx-text-fill: -ink;
+    -fx-font-size: 12px;
+}
+
+.color-picker .arrow-button {
+    -fx-background-color: transparent;
+}
+
+.color-picker .arrow {
+    -fx-background-color: -muted;
+}
+
+.slider .track {
+    -fx-background-color: -line;
+    -fx-pref-height: 5;
+}
+
+.slider .thumb {
+    -fx-background-color: -brand;
+}
+
+
+

@@ -14,11 +14,13 @@ import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.CheckBox;
+import javafx.scene.control.ColorPicker;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.Slider;
 import javafx.scene.control.TextField;
 import javafx.scene.control.TextFormatter;
+import javafx.scene.control.Toggle;
 import javafx.scene.control.ToggleButton;
 import javafx.scene.control.ToggleGroup;
 import javafx.scene.layout.ColumnConstraints;
@@ -69,6 +71,12 @@ public final class SettingsPage {
     private final TextField jvmField;
     private final TextField gameDirField;
     private final TextField cfKeyField;
+    private final ColorPicker accentPicker;
+    private final ColorPicker bgPicker;
+    private final TextField bgImageField;
+    private final ToggleGroup modeGroup = new ToggleGroup();
+    private final Slider bgOpacitySlider;
+    private final Label bgOpacityValue;
     private final Runnable onMicrosoftLogin;
 
     private final PauseTransition saveTimer = new PauseTransition(Duration.millis(500));
@@ -178,6 +186,150 @@ public final class SettingsPage {
                 resRow,
                 fullscreen);
 
+        // 外观
+        accentPicker = new ColorPicker(color(service.config().accentColor, "#2F6BFF"));
+        accentPicker.setPrefWidth(150);
+        bgPicker = new ColorPicker(color(service.config().backgroundColor, "#F5F8FF"));
+        bgPicker.setPrefWidth(150);
+        accentPicker.valueProperty().addListener((o, a, b) -> {
+            if (loading)
+                return;
+            service.config().accentColor = hex(b);
+            scheduleSave();
+            if (onChanged != null)
+                onChanged.run();
+        });
+        bgPicker.valueProperty().addListener((o, a, b) -> {
+            if (loading)
+                return;
+            service.config().backgroundColor = hex(b);
+            scheduleSave();
+            if (onChanged != null)
+                onChanged.run();
+        });
+
+        bgImageField = new TextField(service.config().backgroundImage);
+        bgImageField.getStyleClass().add("field");
+        bgImageField.setEditable(false);
+        bgImageField.setPromptText("未选择背景图片");
+        Button chooseBg = new Button("选择图片");
+        chooseBg.getStyleClass().add("btn-ghost");
+        chooseBg.setOnAction(e -> {
+            FileChooser fc = new FileChooser();
+            fc.setTitle("选择启动器背景图片");
+            fc.getExtensionFilters().add(new FileChooser.ExtensionFilter(
+                    "图片", "*.png", "*.jpg", "*.jpeg", "*.gif", "*.bmp"));
+            File f = fc.showOpenDialog(owner.get());
+            if (f == null)
+                return;
+            service.config().backgroundImage = f.getAbsolutePath();
+            bgImageField.setText(f.getAbsolutePath());
+            scheduleSave();
+            if (onChanged != null)
+                onChanged.run();
+        });
+        Button clearBg = new Button("清除");
+        clearBg.getStyleClass().add("btn-ghost");
+        clearBg.setOnAction(e -> {
+            service.config().backgroundImage = "";
+            bgImageField.clear();
+            scheduleSave();
+            if (onChanged != null)
+                onChanged.run();
+        });
+        HBox bgRow = new HBox(8, bgImageField, chooseBg, clearBg);
+        HBox.setHgrow(bgImageField, Priority.ALWAYS);
+
+        HBox presets = new HBox(8);
+        String[][] themes = {
+                {"蓝", "#2F6BFF"}, {"青", "#0EA5A4"}, {"绿", "#22A06B"},
+                {"紫", "#7C5CFC"}, {"橙", "#F97316"}, {"粉", "#E5487A"}
+        };
+        var presetBase = new java.util.HashMap<Button, String>();
+        for (String[] theme : themes) {
+            Button b = new Button();
+            b.setPrefSize(30, 30);
+            b.setMinSize(30, 30);
+            b.setMaxSize(30, 30);
+            String base = "-fx-background-color: " + theme[1]
+                    + "; -fx-background-radius: 15; -fx-cursor: hand;"
+                    + "-fx-border-radius: 15; -fx-border-width: 3;";
+            presetBase.put(b, base);
+            boolean active = hex(accentPicker.getValue()).equalsIgnoreCase(theme[1]);
+            b.setStyle(base + (active
+                    ? "-fx-border-color: white; -fx-effect: dropshadow(gaussian, rgba(30,70,150,.35), 8, .2, 0, 2);"
+                    : "-fx-border-color: transparent;"));
+            b.setTooltip(new javafx.scene.control.Tooltip(theme[0]));
+            b.setOnAction(e -> {
+                for (Node n : presets.getChildren()) {
+                    if (n instanceof Button other && presetBase.containsKey(other))
+                        other.setStyle(presetBase.get(other) + "-fx-border-color: transparent;");
+                }
+                b.setStyle(base
+                        + "-fx-border-color: white; -fx-effect: dropshadow(gaussian, rgba(30,70,150,.35), 8, .2, 0, 2);");
+                javafx.scene.paint.Color c = javafx.scene.paint.Color.web(theme[1]);
+                accentPicker.setValue(c);
+                bgPicker.setValue(c.interpolate(javafx.scene.paint.Color.WHITE, 0.94));
+            });
+            presets.getChildren().add(b);
+        }
+
+        HBox modeSeg = new HBox(2);
+        modeSeg.getStyleClass().add("seg-group");
+        for (String[] mode : new String[][]{{"浅色", "light"}, {"深色", "dark"},
+                {"跟随系统", "auto"}}) {
+            ToggleButton b = new ToggleButton(mode[0]);
+            b.getStyleClass().add("seg");
+            b.setUserData(mode[1]);
+            b.setToggleGroup(modeGroup);
+            b.setSelected(mode[1].equalsIgnoreCase(service.config().themeMode)
+                    || ("auto".equals(mode[1]) && (service.config().themeMode == null
+                            || service.config().themeMode.isBlank())));
+            b.setFocusTraversable(false);
+            b.setOnAction(e -> {
+                if (!b.isSelected())
+                    b.setSelected(true);
+                service.config().themeMode = mode[1];
+                scheduleSave();
+                if (onChanged != null)
+                    onChanged.run();
+            });
+            modeSeg.getChildren().add(b);
+        }
+        bgOpacityValue = Ui.label(String.format("%.0f%%",
+                service.config().backgroundOpacity * 100), "link");
+        bgOpacitySlider = new Slider(0.2, 1.0, service.config().backgroundOpacity);
+        bgOpacitySlider.setBlockIncrement(0.1);
+        bgOpacitySlider.setMaxWidth(Double.MAX_VALUE);
+        bgOpacitySlider.valueProperty().addListener((o, a, b) -> {
+            bgOpacityValue.setText(String.format("%.0f%%", b.doubleValue() * 100));
+            if (loading)
+                return;
+            service.config().backgroundOpacity = b.doubleValue();
+            scheduleSave();
+            if (onChanged != null)
+                onChanged.run();
+        });
+        HBox opacityHead = new HBox(8, Ui.label("背景不透明度", "card-title"),
+                Ui.grow(), bgOpacityValue);
+        opacityHead.setAlignment(Pos.CENTER_LEFT);
+
+        VBox appearanceCard = card("外观", "sparkles",
+                Ui.label("主题模式", "card-title"),
+                modeSeg,
+                Ui.label("主题预设", "card-title"),
+                presets,
+                Ui.label("主题色", "card-title"),
+                accentPicker,
+                Ui.label("背景颜色", "card-title"),
+                bgPicker,
+                divider(),
+                opacityHead,
+                bgOpacitySlider,
+                Ui.label("背景图片", "card-title"),
+                bgRow,
+                Ui.label("图片会铺满启动器背景，建议使用 16:9 PNG/JPG。", "hint"));
+
         // 下载
         sourceHint = Ui.label("", "hint");
         sourceHint.setWrapText(true);
@@ -272,7 +424,7 @@ public final class SettingsPage {
         logo.setPrefSize(46, 46);
         logo.setMaxSize(46, 46);
         VBox brand = new VBox(1, Ui.label("SFish Launcher", "card-title"),
-                Ui.label("v1.2.0 · 蓝白极简", "hint"));
+                Ui.label("v0.1.0 · 蓝白极简", "hint"));
         HBox brandRow = new HBox(12, logo, brand);
         brandRow.setAlignment(Pos.CENTER_LEFT);
 
@@ -282,6 +434,32 @@ public final class SettingsPage {
                 divider(),
                 Ui.label("界面 JavaFX 21  ·  架构参考 HMCL  ·  视觉参考 Axolotl", "hint"),
                 Ui.label("数据目录：" + service.dataDir(), "hint"));
+
+        // 关于作者
+        StackPane avatar = new StackPane(Ui.label("SF", "author-avatar-text"));
+        avatar.getStyleClass().add("author-avatar");
+        avatar.setMinSize(58, 58);
+        avatar.setPrefSize(58, 58);
+        avatar.setMaxSize(58, 58);
+        VBox identity = new VBox(2,
+                Ui.label("SilverFish", "author-name"),
+                Ui.label("SFish 作者 · Minecraft 工具开发者", "author-role"));
+        HBox authorHead = new HBox(13, avatar, identity);
+        authorHead.setAlignment(Pos.CENTER_LEFT);
+
+        Button bili = socialButton("B", "#FB7299", "哔哩哔哩",
+                "space.bilibili.com/1261101062",
+                "https://space.bilibili.com/1261101062");
+        Button github = socialButton("GH", "#24292F", "GitHub",
+                "SilverFishGold/SfishLauncher",
+                "https://github.com/SilverFishGold/SfishLauncher");
+        HBox socials = new HBox(10, bili, github);
+        socials.setAlignment(Pos.CENTER_LEFT);
+
+        VBox authorCard = card("关于作者", "user",
+                authorHead,
+                Ui.label("如果 SFish 对你有帮助，欢迎来 B 站或 GitHub 看看。", "hint"),
+                socials);
 
         GridPane grid = new GridPane();
         grid.setHgap(16);
@@ -293,10 +471,14 @@ public final class SettingsPage {
         grid.getColumnConstraints().addAll(c1, c2);
         grid.add(accountCard, 0, 0);
         grid.add(perfCard, 1, 0);
-        grid.add(downloadCard, 0, 1);
-        grid.add(javaCard, 1, 1);
-        grid.add(dirCard, 0, 2);
-        grid.add(aboutCard, 1, 2);
+        grid.add(appearanceCard, 0, 1);
+        GridPane.setColumnSpan(appearanceCard, 2);
+        grid.add(downloadCard, 0, 2);
+        grid.add(javaCard, 1, 2);
+        grid.add(dirCard, 0, 3);
+        grid.add(aboutCard, 1, 3);
+        grid.add(authorCard, 0, 4);
+        GridPane.setColumnSpan(authorCard, 2);
         for (Node n : grid.getChildren()) {
             GridPane.setHalignment(n, HPos.LEFT);
             GridPane.setHgrow(n, Priority.ALWAYS);
@@ -379,6 +561,30 @@ public final class SettingsPage {
         return r;
     }
 
+    private Button socialButton(String glyph, String color, String title,
+                                String subtitle, String url) {
+        Label badge = new Label(glyph);
+        badge.getStyleClass().add("social-badge");
+        badge.setStyle("-fx-background-color: " + color + ";");
+        badge.setMinSize(30, 30);
+        badge.setPrefSize(30, 30);
+        VBox text = new VBox(0, Ui.label(title, "social-title"),
+                Ui.label(subtitle, "social-sub"));
+        HBox content = new HBox(9, badge, text);
+        content.setAlignment(Pos.CENTER_LEFT);
+        Button b = new Button();
+        b.setGraphic(content);
+        b.getStyleClass().add("social-link");
+        b.setOnAction(e -> {
+            try {
+                Desktop.getDesktop().browse(java.net.URI.create(url));
+            } catch (Exception ex) {
+                toast.accept("无法打开链接：" + ex.getMessage());
+            }
+        });
+        return b;
+    }
+
     private TextField digitField(String initial) {
         TextField f = new TextField(initial);
         f.getStyleClass().add("field");
@@ -392,6 +598,23 @@ public final class SettingsPage {
         if (loading)
             return;
         saveTimer.playFromStart();
+    }
+
+    private static javafx.scene.paint.Color color(String value, String fallback) {
+        try {
+            return javafx.scene.paint.Color.web(value);
+        } catch (Exception e) {
+            return javafx.scene.paint.Color.web(fallback);
+        }
+    }
+
+    private static String hex(javafx.scene.paint.Color c) {
+        if (c == null)
+            return "#2F6BFF";
+        return String.format("#%02X%02X%02X",
+                (int) Math.round(c.getRed() * 255),
+                (int) Math.round(c.getGreen() * 255),
+                (int) Math.round(c.getBlue() * 255));
     }
 
     private void saveNow() {
@@ -415,6 +638,14 @@ public final class SettingsPage {
         service.config().fullscreen = fullscreen.isSelected();
         service.config().javaPath = javaField.getText() == null ? "" : javaField.getText().trim();
         service.config().jvmArgs = jvmField.getText() == null ? "" : jvmField.getText().trim();
+        service.config().accentColor = hex(accentPicker.getValue());
+        service.config().backgroundColor = hex(bgPicker.getValue());
+        service.config().backgroundImage = bgImageField.getText() == null
+                ? "" : bgImageField.getText().trim();
+        service.config().backgroundOpacity = bgOpacitySlider.getValue();
+        Toggle selectedMode = modeGroup.getSelectedToggle();
+        service.config().themeMode = selectedMode == null || selectedMode.getUserData() == null
+                ? "light" : selectedMode.getUserData().toString();
         service.config().curseForgeKey = cfKeyField.getText() == null
                 ? "" : cfKeyField.getText().trim();
         String dir = gameDirField.getText() == null ? "" : gameDirField.getText().trim();

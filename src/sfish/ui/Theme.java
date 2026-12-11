@@ -15,9 +15,9 @@ import javafx.scene.text.FontWeight;
 /** 设计常量与应用图标。 */
 public final class Theme {
 
-    public static final Color BRAND = Color.web("#2F6BFF");
-    public static final Color BRAND_DARK = Color.web("#2258E8");
-    public static final Color BRAND_SOFT = Color.web("#EAF2FF");
+    public static Color BRAND = Color.web("#2F6BFF");
+    public static Color BRAND_DARK = Color.web("#2258E8");
+    public static Color BRAND_SOFT = Color.web("#EAF2FF");
     public static final Color INK = Color.web("#16233B");
     public static final Color INK_2 = Color.web("#5B6B85");
     public static final Color MUTED = Color.web("#8B9AB0");
@@ -27,6 +27,14 @@ public final class Theme {
     public static final Color WHITE = Color.WHITE;
 
     private Theme() {
+    }
+
+    public static void setBrand(Color color) {
+        if (color == null)
+            return;
+        BRAND = color;
+        BRAND_DARK = color.deriveColor(0, 1, 0.82, 1);
+        BRAND_SOFT = color.interpolate(Color.WHITE, 0.88);
     }
 
     public static Font font(double size, FontWeight weight) {

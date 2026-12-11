@@ -342,7 +342,7 @@ public final class ContentService {
         if (src == ContentSource.CURSEFORGE) {
             if (launcher.config().curseForgeKey == null
                     || launcher.config().curseForgeKey.isBlank())
-                throw new IOException("请先在设置中填写 CurseForge API Key");
+                return new ModrinthClient();
             return new CurseForgeClient(launcher.config().curseForgeKey);
         }
         return new ModrinthClient();
