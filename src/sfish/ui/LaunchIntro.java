@@ -48,7 +48,6 @@ public final class LaunchIntro {
         fish.setMaxSize(76, 76);
         fish.setStyle("-fx-background-color: linear-gradient(to bottom right, #2F6BFF, #6FA8FF);"
                 + " -fx-background-radius: 26;");
-        fish.setEffect(new javafx.scene.effect.DropShadow(22, Color.rgb(24, 74, 180, 0.35)));
 
         Label title = new Label("SFish");
         title.getStyleClass().add("intro-title");
@@ -76,24 +75,26 @@ public final class LaunchIntro {
 
     public void play(Runnable onFinished) {
         this.onFinished = onFinished;
-        FadeTransition appear = new FadeTransition(Duration.millis(160), logo);
+        FadeTransition appear = new FadeTransition(Duration.millis(140), logo);
         appear.setFromValue(0);
         appear.setToValue(1);
-        TranslateTransition jump = new TranslateTransition(Duration.millis(620), logo);
+        TranslateTransition jump = new TranslateTransition(Duration.millis(560), logo);
         jump.setFromY(300);
         jump.setToY(-12);
         jump.setInterpolator(Interpolator.SPLINE(0.18, 0.82, 0.28, 1));
-        ScaleTransition pop = new ScaleTransition(Duration.millis(620), logo);
+        ScaleTransition pop = new ScaleTransition(Duration.millis(560), logo);
         pop.setFromX(0.72);
         pop.setFromY(0.72);
         pop.setToX(1);
         pop.setToY(1);
         ParallelTransition rise = new ParallelTransition(appear, jump, pop);
-        PauseTransition hold = new PauseTransition(Duration.millis(280));
-        ScaleTransition expand = new ScaleTransition(Duration.millis(360), logo);
-        expand.setToX(11);
-        expand.setToY(11);
-        FadeTransition vanish = new FadeTransition(Duration.millis(360), logo);
+        PauseTransition hold = new PauseTransition(Duration.millis(220));
+        // 原来是 11 倍缩放，文字和 DropShadow 会逐帧重新栅格化，容易掉帧。
+        ScaleTransition expand = new ScaleTransition(Duration.millis(240), logo);
+        expand.setToX(2.15);
+        expand.setToY(2.15);
+        expand.setInterpolator(Interpolator.EASE_BOTH);
+        FadeTransition vanish = new FadeTransition(Duration.millis(240), logo);
         vanish.setToValue(0);
         ParallelTransition burst = new ParallelTransition(expand, vanish);
         timeline = new SequentialTransition(rise, hold, burst);

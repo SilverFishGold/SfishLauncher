@@ -11,15 +11,21 @@ import java.util.function.Consumer;
 import java.util.zip.GZIPInputStream;
 
 import javafx.application.Platform;
+import javafx.animation.PauseTransition;
+import javafx.concurrent.Worker;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ProgressBar;
+import javafx.scene.control.ScrollPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
+import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+import javafx.scene.web.WebEngine;
+import javafx.scene.web.WebView;
 import sfish.core.LauncherService;
 import sfish.ui.Theme;
 import sfish.ui.Ui;
@@ -34,13 +40,58 @@ public final class TerracottaPage {
             "https://gitee.com/burningtnt/Terracotta/releases/download/v0.4.2/"
                     + "terracotta-0.4.2-windows-x86_64-pkg.tar.gz";
 
+    private static final String ROLE_CSS = """
+            .role-selection {
+              flex-direction: row !important;
+              flex-wrap: nowrap !important;
+              align-items: center !important;
+              justify-content: center !important;
+              gap: 12px !important;
+              margin: 18px 0 !important;
+            }
+            .tile {
+              display: grid !important;
+              grid-template-columns: auto 1fr !important;
+              grid-template-rows: auto auto !important;
+              column-gap: 12px !important;
+              width: 300px !important;
+              height: 96px !important;
+              padding: 14px 18px !important;
+              border-radius: 12px !important;
+              text-align: left !important;
+              box-sizing: border-box !important;
+            }
+            .tile-icon {
+              grid-row: 1 / 3 !important;
+              font-size: 1.8rem !important;
+              margin: 0 !important;
+            }
+            .tile-title {
+              grid-column: 2 !important;
+              margin: 0 !important;
+              font-size: 1.08rem !important;
+            }
+            .tile-description {
+              grid-column: 2 !important;
+              margin: 3px 0 0 0 !important;
+              font-size: .72rem !important;
+              line-height: 1.25 !important;
+              opacity: .75 !important;
+            }
+            .tile::before { height: 4px !important; }
+            """;
+
     private final LauncherService launcher;
     private final Consumer<String> toast;
     private final VBox root = new VBox(16);
+    private final ScrollPane view;
     private final Label status = Ui.label("尚未安装陶瓦联机组件", "hint");
     private final ProgressBar progress = new ProgressBar(0);
     private final Button action = Ui.button("下载并启动", "btn-primary", "download",
             javafx.scene.paint.Color.WHITE);
+    private WebView webView;
+    private WebEngine engine;
+    private final StackPane browserHost = new StackPane();
 
     public TerracottaPage(LauncherService launcher, Consumer<String> toast) {
         this.launcher = launcher;
@@ -50,7 +101,7 @@ public final class TerracottaPage {
         Label sub = Ui.subtitle("点对点联机，不需要公网 IP；由 Terracotta 提供支持");
         VBox head = new VBox(3, title, sub);
 
-        Label note = Ui.label("首次使用会下载约 8 MB 组件。启动后按窗口提示创建或加入房间。", "hint");
+        Label note = Ui.label("首次使用会下载约 8 MB 组件，页面会直接嵌入启动器。", "hint");
         note.setWrapText(true);
 
         progress.setMaxWidth(Double.MAX_VALUE);
@@ -68,19 +119,26 @@ public final class TerracottaPage {
         HBox actions = new HBox(9, action, open);
         actions.setAlignment(Pos.CENTER_LEFT);
 
+        browserHost.getStyleClass().add("card");
+        browserHost.setPadding(new Insets(6));
+        browserHost.setMaxWidth(960);
+        browserHost.setVisible(false);
+        browserHost.setManaged(false);
+
         VBox card = new VBox(12, Ui.label("联机组件", "section-title"), note,
-                status, progress, actions);
+                status, progress, actions, browserHost);
         card.getStyleClass().add("card");
         card.setPadding(new Insets(22));
-        card.setMaxWidth(620);
+        card.setMaxWidth(1000);
 
         root.getChildren().addAll(head, card);
         root.setPadding(new Insets(24, 26, 20, 26));
         VBox.setVgrow(card, Priority.NEVER);
+        view = Ui.scroll(root);
     }
 
     public Node view() {
-        return root;
+        return view;
     }
 
     public void onShow() {
@@ -149,14 +207,124 @@ public final class TerracottaPage {
     }
 
     private void launch(Path exe) {
+        status.setText("正在启动内置陶瓦联机…");
+        action.setDisable(true);
+        CompletableFuture.runAsync(() -> {
+            try {
+                Path portFile = exe.getParent().resolve("hmcl-port.json");
+                Files.deleteIfExists(portFile);
+                new ProcessBuilder(exe.toString(), "--hmcl", portFile.toString())
+                        .directory(exe.getParent().toFile())
+                        .start();
+
+                String port = null;
+                for (int i = 0; i < 40; i++) {
+                    Thread.sleep(300);
+                    if (!Files.isRegularFile(portFile))
+                        continue;
+                    String json = Files.readString(portFile);
+                    var m = java.util.regex.Pattern.compile("\"port\"\\s*:\\s*(\\d+)").matcher(json);
+                    if (m.find()) {
+                        port = m.group(1);
+                        break;
+                    }
+                }
+                if (port == null)
+                    throw new IOException("未能读取陶瓦联机端口");
+                String url = "http://127.0.0.1:" + port + "/";
+                Platform.runLater(() -> {
+                    ensureWebView();
+                    engine.setJavaScriptEnabled(true);
+                    try {
+                        Path cssFile = exe.getParent().resolve("sfish-web.css");
+                        Files.writeString(cssFile, ROLE_CSS);
+                        engine.setUserStyleSheetLocation(cssFile.toUri().toString());
+                    } catch (Exception ignored) {
+                    }
+                    engine.getLoadWorker().stateProperty().addListener((obs, old, now) -> {
+                        if (now == Worker.State.SUCCEEDED) {
+                            compactRoleButtons();
+                            PauseTransition again = new PauseTransition(javafx.util.Duration.millis(700));
+                            again.setOnFinished(e -> compactRoleButtons());
+                            again.play();
+                        }
+                    });
+                    engine.load(url);
+                    browserHost.setVisible(true);
+                    browserHost.setManaged(true);
+                    webView.setVisible(true);
+                    webView.setManaged(true);
+                    status.setText("已连接内置陶瓦联机：" + url);
+                    action.setDisable(false);
+                    action.setText("重新打开陶瓦联机");
+                });
+            } catch (Exception e) {
+                Platform.runLater(() -> {
+                    action.setDisable(false);
+                    status.setText("启动失败：" + e.getMessage());
+                    toast.accept("陶瓦联机启动失败");
+                });
+            }
+        });
+    }
+
+    private void ensureWebView() {
+        if (webView != null)
+            return;
+        webView = new WebView();
+        webView.setPrefSize(900, 430);
+        webView.setMinHeight(360);
+        engine = webView.getEngine();
+        browserHost.getChildren().setAll(webView);
+    }
+
+    private void compactRoleButtons() {
+        if (engine == null)
+            return;
+        String js = """
+                (() => {
+                  const row = document.querySelector('.role-selection');
+                  if (row) {
+                    row.style.setProperty('display', 'flex', 'important');
+                    row.style.setProperty('flex-direction', 'row', 'important');
+                    row.style.setProperty('flex-wrap', 'nowrap', 'important');
+                    row.style.setProperty('align-items', 'center', 'important');
+                    row.style.setProperty('justify-content', 'center', 'important');
+                    row.style.setProperty('gap', '12px', 'important');
+                    row.style.setProperty('margin', '18px 0', 'important');
+                  }
+                  document.querySelectorAll('.tile').forEach(t => {
+                    t.style.setProperty('display', 'grid', 'important');
+                    t.style.setProperty('grid-template-columns', 'auto 1fr', 'important');
+                    t.style.setProperty('grid-template-rows', 'auto auto', 'important');
+                    t.style.setProperty('column-gap', '12px', 'important');
+                    t.style.setProperty('width', '300px', 'important');
+                    t.style.setProperty('height', '96px', 'important');
+                    t.style.setProperty('padding', '14px 18px', 'important');
+                    t.style.setProperty('box-sizing', 'border-box', 'important');
+                    t.style.setProperty('text-align', 'left', 'important');
+                  });
+                  document.querySelectorAll('.tile-icon').forEach(e => {
+                    e.style.setProperty('grid-row', '1 / 3', 'important');
+                    e.style.setProperty('font-size', '1.8rem', 'important');
+                    e.style.setProperty('margin', '0', 'important');
+                  });
+                  document.querySelectorAll('.tile-title').forEach(e => {
+                    e.style.setProperty('grid-column', '2', 'important');
+                    e.style.setProperty('margin', '0', 'important');
+                    e.style.setProperty('font-size', '1.08rem', 'important');
+                  });
+                  document.querySelectorAll('.tile-description').forEach(e => {
+                    e.style.setProperty('grid-column', '2', 'important');
+                    e.style.setProperty('margin', '3px 0 0 0', 'important');
+                    e.style.setProperty('font-size', '.72rem', 'important');
+                    e.style.setProperty('line-height', '1.25', 'important');
+                  });
+                })();
+                """;
         try {
-            new ProcessBuilder(exe.toString())
-                    .directory(exe.getParent().toFile())
-                    .start();
-            status.setText("已启动，请在弹出的窗口创建或加入房间");
-        } catch (Exception e) {
-            status.setText("启动失败：" + e.getMessage());
-            toast.accept("陶瓦联机启动失败");
+            engine.executeScript(js);
+        } catch (Exception ignored) {
         }
     }
 

@@ -12,7 +12,7 @@ if errorlevel 1 (
 if not exist "out" mkdir "out"
 
 echo [1/3] Compiling Java sources...
-javac -encoding UTF-8 -d "out" --module-path "lib\fx" --add-modules javafx.controls,javafx.fxml -sourcepath "src" "src\sfish\Launcher.java" "src\sfish\SfCli.java"
+javac -encoding UTF-8 -d "out" --module-path "lib\fx" --add-modules javafx.controls,javafx.fxml,javafx.web -sourcepath "src" "src\sfish\Launcher.java" "src\sfish\SfCli.java"
 if errorlevel 1 (
     echo [SFish] Compile failed.
     pause
